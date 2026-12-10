@@ -1,0 +1,14 @@
+<header class="site-header" [class.site-header--floating]="isFloating" [class.site-header--hidden]="isHidden">
+  <a class="brand" routerLink="/" aria-label="Dualog, back to homepage">
+    <svg class="brand__logo" viewBox="0 0 72 21" aria-hidden="true"><use href="#dualog-logo"></use></svg>
+  </a>
+  <nav class="nav" id="menu" aria-label="Main navigation">
+    <a class="nav__close" href="#" aria-label="Close menu"><span></span><span></span></a>
+    <a routerLink="/projects" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Projects</a>
+    <a routerLink="/team" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Team</a>
+    <a class="nav__contact" routerLink="/contact" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Contact</a>
+  </nav>
+  <a class="menu-button" href="#menu" aria-label="Open menu">
+    <span></span><span></span><span></span>
+  </a>
+</header>

@@ -1,0 +1,100 @@
+<main class="work-page">
+  <section class="work-page__hero page-shell" id="top">
+    <div class="hero__aurora" aria-hidden="true"></div>
+    <div class="hero__glow" aria-hidden="true"></div>
+    <h1>Our work.</h1>
+    <div><p>Brand systems, content, 3D assets and digital products made for ambitious teams.</p></div>
+  </section>
+
+  <section class="work-filter page-shell" aria-label="Filter work by category">
+    <input type="radio" name="work-filter" id="filter-all" checked />
+    <input type="radio" name="work-filter" id="filter-content" />
+    <input type="radio" name="work-filter" id="filter-3d" />
+    <input type="radio" name="work-filter" id="filter-brand-ui" />
+    <input type="radio" name="work-filter" id="filter-research" />
+    <div class="work-filter__controls">
+      <label for="filter-all">Show all</label>
+      <label for="filter-content">Content production</label>
+      <label for="filter-3d">3D assets</label>
+      <label for="filter-brand-ui">Branding and UI design</label>
+      <label for="filter-research">UX research</label>
+    </div>
+
+    <div class="work-library">
+      <p *ngIf="isLoading()" class="work-library__status" role="status">Loading projects from Firestore...</p>
+      <p *ngIf="loadError()" class="work-library__status work-library__status--error" role="alert">{{ loadError() }}</p>
+      <p *ngIf="!isLoading() && !loadError() && projects().length === 0" class="work-library__status" role="status">
+        No projects have been added to Firestore yet.
+      </p>
+      <a
+        *ngFor="let project of projects()"
+        class="work-library__card"
+        [class]="'work-library__card category-' + project.category"
+        [href]="project.externalUrl"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <img [src]="project.imageUrl" [alt]="project.title" />
+        <div><p>{{ project.categoryLabel }}</p><span>{{ project.year }}</span></div>
+        <h2>{{ project.title }} <svg class="work-library__link-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#external-link-arrow"></use></svg></h2>
+        <p class="work-library__summary">{{ project.description }}</p>
+      </a>
+      <a class="work-library__card category-content" href="https://drive.google.com/drive/folders/1DYTa2SRRX9w5SYRrdJNVJdLeC7k0mgNj?usp=sharing" target="_blank" rel="noopener noreferrer">
+        <img src="assets/pictures/content/Design/PlakatRundgangHSFlensburg.png" alt="Plakat Rundgang Hochschule Flensburg" />
+        <div><p>Graphic Design / Editorial / Print</p><span>2025</span></div>
+        <h2>Rundgang HS Flensburg <svg class="work-library__link-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#external-link-arrow"></use></svg></h2>
+        <p class="work-library__summary">An event poster designed and art directed for Hochschule Flensburg, from concept through to print-ready layout.</p>
+      </a>
+      <a class="work-library__card category-brand-ui" href="https://www.miarabe-art.de" target="_blank" rel="noopener noreferrer">
+        <img src="assets/pictures/content/Design/MiaRabeWebsite.png" alt="Mia Rabe Website" />
+        <div><p>Web Design / UI / Portfolio</p><span>2025</span></div>
+        <h2>Mia Rabe — Portfolio Künstlerin <svg class="work-library__link-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#external-link-arrow"></use></svg></h2>
+        <p class="work-library__summary">A clean, minimal portfolio website designed to showcase an artist's work and create a clear digital presence.</p>
+      </a>
+      <a class="work-library__card category-3d" href="https://drive.google.com/drive/folders/1H3gOHLUIA5ldTdJXq2iXQjAyV4Zp8S1x?usp=sharing" target="_blank" rel="noopener noreferrer">
+        <img src="assets/pictures/content/3D/3DRendering.png" alt="Lego Minifigure CGI Rendering" />
+        <div><p>3D Lighting / Shading / Rendering</p><span>2025</span></div>
+        <h2>Lego Study — CGI Rendering <svg class="work-library__link-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#external-link-arrow"></use></svg></h2>
+        <p class="work-library__summary">A CGI lighting and rendering study exploring realistic materials, fine surface details and cinematic studio lighting.</p>
+      </a>
+      <a class="work-library__card category-3d" href="https://drive.google.com/drive/folders/1FDO7btqngdBo2mFELggw_yZ-QfU2s9bs?usp=sharing" target="_blank" rel="noopener noreferrer">
+        <img src="assets/pictures/content/3D/3DHand.png" alt="Digital Anatomy 3D Hand Modeling" />
+        <div><p>3D Modeling / Sculpting / Topology</p><span>2025</span></div>
+        <h2>Digital Anatomy — 3D Hand Modeling <svg class="work-library__link-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#external-link-arrow"></use></svg></h2>
+        <p class="work-library__summary">An organic 3D hand model sculpted with carefully considered anatomy, proportions and topology.</p>
+      </a>
+      <a class="work-library__card category-brand-ui" href="https://www.figma.com/proto/bBiF9vaB9DSiBK88U4BrUw/Untitled?page-id=0%3A1&amp;node-id=20-487&amp;starting-point-node-id=3%3A809&amp;t=YUS9Jtr148NNshN7-1" target="_blank" rel="noopener noreferrer">
+        <img src="assets/pictures/TravelBlog_MockUp.png" alt="Around South East Asia travel guide" />
+        <div><p>Digital Product / UX &amp; UI Design / Travel</p><span>2025</span></div>
+        <h2>Webdesign Travelblog <svg class="work-library__link-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#external-link-arrow"></use></svg></h2>
+        <p class="work-library__summary">A responsive travel guide that turns a journey through Southeast Asia into an immersive visual experience.</p>
+      </a>
+      <article class="work-library__card category-brand-ui">
+        <img src="assets/pictures/ZimmerMedizinsysteme_Branding.png" alt="Zimmer Medizinsysteme brand identity mockup" />
+        <div><p>Branding / Logo Design / Graphic Design</p><span>2023</span></div>
+        <h2>Zimmer Medizinsysteme</h2>
+        <p class="work-library__summary">A distinctive brand identity for a medical systems company, spanning logo design, graphic design and branded materials.</p>
+      </article>
+      <a class="work-library__card category-research" href="https://dl.acm.org/doi/10.1145/3828158.3838249" target="_blank" rel="noopener noreferrer">
+        <img src="assets/pictures/AutoUI_PosterMadness.png" alt="AutoUI research poster" />
+        <div><p>UX Research / Academic Research / AI Interaction Design</p><span>2026</span></div>
+        <h2>AutoUI Research Paper <svg class="work-library__link-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#external-link-arrow"></use></svg></h2>
+        <p class="work-library__summary">An academic UX research project exploring how personality profiles can guide an automotive copilot's emotional support for drivers.</p>
+      </a>
+      <a class="work-library__card category-research" href="https://www.figma.com/deck/U4XyQbI6sWSePfMhUCqDCS" target="_blank" rel="noopener noreferrer">
+        <img src="assets/pictures/NUIProject_RollingJustin.png" alt="Humanoid robot interface" />
+        <div><p>UX Research / Natural User Interfaces / Human-Robot Interaction</p><span>2026</span></div>
+        <h2>NUI for Humanoid Robots <svg class="work-library__link-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#external-link-arrow"></use></svg></h2>
+        <p class="work-library__summary">UX research exploring natural user interfaces for humanoid robots, conducted in collaboration with the German Aerospace Center (DLR).</p>
+      </a>
+      <a class="work-library__card category-brand-ui" href="https://www.figma.com/make/Rx1ZI6eEgHR40rcyX2ii3Y/iOS-prototype?fullscreen=1&amp;t=Eu9WXD4Q1367rCX6-1&amp;code-node-id=0-9" target="_blank" rel="noopener noreferrer">
+        <img src="assets/pictures/AppDesign_Mockup.png" alt="Crisis Alert app" />
+        <div><p>Mobile-First / App Design / User-Centered Design</p><span>2025</span></div>
+        <h2>App Design - Crisis Alert <svg class="work-library__link-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#external-link-arrow"></use></svg></h2>
+        <p class="work-library__summary">A mobile-first alert app that helps people navigate emergencies with timely warnings, saved evacuation routes and clear local information.</p>
+      </a>
+    </div>
+  </section>
+
+  <section class="work-cta page-shell"><div><p>Have a project in mind?</p><h2>Let's make something worth remembering.</h2></div><a class="cta-button" routerLink="/contact">Get in touch</a></section>
+</main>
