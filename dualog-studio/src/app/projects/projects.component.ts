@@ -2,7 +2,7 @@ import { Component, ElementRef, OnInit, ViewChild, signal } from '@angular/core'
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { AuthService } from '../auth/auth.service';
 import { ProjectService } from './project.service';
-import { Project } from './project.model';
+import type { Project } from './project.model';
 
 @Component({
   selector: 'app-projects',
@@ -223,19 +223,15 @@ export class ProjectsComponent implements OnInit {
   }
 
   private getMutationErrorMessage(error: unknown): string {
-    if (this.getFirebaseErrorCode(error) === 'permission-denied') {
+    if (
+      typeof error === 'object' &&
+      error !== null &&
+      'code' in error &&
+      error.code === 'permission-denied'
+    ) {
       return 'Firestore rules denied this change. Publish the updated Firestore rules first.';
     }
 
     return 'The project could not be saved. Please try again.';
-  }
-
-  private getFirebaseErrorCode(error: unknown): string | undefined {
-    if (typeof error === 'object' && error !== null && 'code' in error) {
-      const { code } = error;
-      return typeof code === 'string' ? code : undefined;
-    }
-
-    return undefined;
   }
 }

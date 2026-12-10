@@ -1,5 +1,5 @@
 import { Component, OnInit, signal } from '@angular/core';
-import { Project } from '../projects/project.model';
+import type { Project } from '../projects/project.model';
 import { ProjectService } from '../projects/project.service';
 
 @Component({

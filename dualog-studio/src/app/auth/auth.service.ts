@@ -18,43 +18,31 @@ export class AuthService {
   }
 
   async register(email: string, password: string): Promise<void> {
-    const [{ auth }, { createUserWithEmailAndPassword }] = await Promise.all([
-      import('../firebase'),
-      import('firebase/auth'),
-    ]);
-    const credential = await createUserWithEmailAndPassword(auth, email, password);
+    const { auth, authModule } = await this.loadAuthDependencies();
+    const credential = await authModule.createUserWithEmailAndPassword(auth, email, password);
     this.currentUser.set(credential.user);
   }
 
   async signIn(email: string, password: string): Promise<void> {
-    const [{ auth }, { signInWithEmailAndPassword }] = await Promise.all([
-      import('../firebase'),
-      import('firebase/auth'),
-    ]);
-    const credential = await signInWithEmailAndPassword(auth, email, password);
+    const { auth, authModule } = await this.loadAuthDependencies();
+    const credential = await authModule.signInWithEmailAndPassword(auth, email, password);
     this.currentUser.set(credential.user);
   }
 
   async signOut(): Promise<void> {
-    const [{ auth }, { signOut }] = await Promise.all([
-      import('../firebase'),
-      import('firebase/auth'),
-    ]);
-    await signOut(auth);
+    const { auth, authModule } = await this.loadAuthDependencies();
+    await authModule.signOut(auth);
     this.currentUser.set(null);
   }
 
   private async observeAuthState(): Promise<void> {
     try {
-      const [{ auth }, { onAuthStateChanged }] = await Promise.all([
-        import('../firebase'),
-        import('firebase/auth'),
-      ]);
+      const { auth, authModule } = await this.loadAuthDependencies();
 
       await new Promise<void>((resolve, reject) => {
         let isFirstEvent = true;
 
-        onAuthStateChanged(
+        authModule.onAuthStateChanged(
           auth,
           (user) => {
             this.currentUser.set(user);
@@ -81,5 +69,14 @@ export class AuthService {
       this.stateError.set('Could not check the sign-in status. Please reload and try again.');
       throw error;
     }
+  }
+
+  private async loadAuthDependencies() {
+    const [{ auth }, authModule] = await Promise.all([
+      import('../firebase'),
+      import('firebase/auth'),
+    ]);
+
+    return { auth, authModule };
   }
 }

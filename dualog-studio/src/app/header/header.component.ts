@@ -142,7 +142,13 @@ export class HeaderComponent implements OnInit {
   }
 
   private getAuthErrorMessage(error: unknown): string {
-    const code = this.getFirebaseErrorCode(error);
+    const code =
+      typeof error === 'object' &&
+      error !== null &&
+      'code' in error &&
+      typeof error.code === 'string'
+        ? error.code
+        : undefined;
 
     switch (code) {
       case 'auth/email-already-in-use':
@@ -162,14 +168,5 @@ export class HeaderComponent implements OnInit {
       default:
         return 'Authentication failed. Please try again.';
     }
-  }
-
-  private getFirebaseErrorCode(error: unknown): string | undefined {
-    if (typeof error === 'object' && error !== null && 'code' in error) {
-      const { code } = error;
-      return typeof code === 'string' ? code : undefined;
-    }
-
-    return undefined;
   }
 }

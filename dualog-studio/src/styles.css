@@ -44,6 +44,13 @@
     --line: rgba(242, 240, 239, 0.26);
 }
 
+mat-icon > svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+
 html {
     background: var(--night);
     overflow-x: clip;
@@ -90,10 +97,6 @@ html {
         color: inherit;
         font: inherit;
     }
-}
-
-body {
-    background-color: var(--night);
 }
 
 ::selection {
@@ -191,6 +194,14 @@ body {
     font: inherit;
 }
 
+.nav__auth.mat-mdc-button {
+    min-width: 0;
+    min-height: 0;
+    height: auto;
+    border-radius: 0;
+    line-height: inherit;
+}
+
 .nav__auth:disabled {
     cursor: wait;
     opacity: 0.65;
@@ -200,11 +211,11 @@ body {
     color: var(--orange);
 }
 
-.nav__close {
+.nav__close.mat-mdc-icon-button {
     display: none;
 }
 
-.menu-button {
+.menu-button.mat-mdc-icon-button {
     display: none;
 }
 
@@ -395,10 +406,18 @@ body {
     line-height: 1.45;
 }
 
-.cta-button {
+.cta-button.mat-mdc-outlined-button {
+    --mdc-outlined-button-container-shape: 14px;
+    --mdc-outlined-button-outline-color: rgba(242, 240, 239, 0.36);
+    --mdc-outlined-button-outline-width: 1px;
+    --mdc-outlined-button-label-text-color: var(--ink);
+    --mat-mdc-button-persistent-ripple-color: var(--orange);
+    --mat-mdc-button-ripple-color: rgba(245, 77, 2, 0.12);
     display: inline-flex;
     width: fit-content;
+    min-width: 0;
     min-height: 46px;
+    height: auto;
     align-items: center;
     justify-content: center;
     border: 1px solid rgba(242, 240, 239, 0.36);
@@ -420,12 +439,16 @@ body {
 
 .cta-button:hover:not(:disabled),
 .cta-button:focus-visible:not(:disabled) {
+    --mdc-outlined-button-outline-color: var(--orange);
+    --mdc-outlined-button-label-text-color: var(--night-deep);
     border-color: var(--orange);
     background: var(--orange);
     color: var(--night-deep);
 }
 
 .cta-button:active:not(:disabled) {
+    --mdc-outlined-button-outline-color: var(--orange);
+    --mdc-outlined-button-label-text-color: var(--night-deep);
     transform: scale(0.97);
     border-color: var(--orange);
     background: var(--orange);
@@ -819,7 +842,6 @@ body {
     opacity: 1;
 }
 
-.work-page__hero>p,
 .work-page__hero>h1,
 .work-page__hero>div:not(.hero__aurora):not(.hero__glow) {
     position: relative;
@@ -954,7 +976,6 @@ body {
 }
 
 .project-manager {
-    grid-column: 1 / -1;
     padding: clamp(24px, 4vw, 48px);
     border: 1px solid var(--line);
     border-radius: 28px;
@@ -966,9 +987,9 @@ body {
     justify-self: start;
 }
 
-.project-manager__dialog {
+.project-manager__dialog,
+.login-dialog {
     box-sizing: border-box;
-    width: min(760px, calc(100vw - 32px));
     max-width: none;
     max-height: calc(100dvh - 32px);
     margin: auto;
@@ -977,25 +998,20 @@ body {
     border: 0;
     background: transparent;
     color: var(--ink);
+}
+
+.project-manager__dialog {
+    width: min(760px, calc(100vw - 32px));
+}
+
+.login-dialog {
+    width: min(480px, calc(100vw - 32px));
 }
 
 .project-manager__dialog::backdrop,
 .login-dialog::backdrop {
     background: rgba(7, 3, 12, 0.78);
     backdrop-filter: blur(4px);
-}
-
-.login-dialog {
-    box-sizing: border-box;
-    width: min(480px, calc(100vw - 32px));
-    max-width: none;
-    max-height: calc(100dvh - 32px);
-    margin: auto;
-    padding: 0;
-    overflow-y: auto;
-    border: 0;
-    background: transparent;
-    color: var(--ink);
 }
 
 .project-manager__dialog--confirm {
@@ -1099,7 +1115,14 @@ body {
         transform 200ms ease;
 }
 
-.dialog-close svg {
+.dialog-close.mat-mdc-icon-button {
+    --mat-mdc-button-persistent-ripple-color: var(--orange);
+    --mat-mdc-button-ripple-color: rgba(245, 77, 2, 0.12);
+    min-width: 36px;
+    min-height: 36px;
+}
+
+.dialog-close mat-icon {
     width: 22px;
     height: 22px;
 }
@@ -1185,7 +1208,14 @@ body {
         transform 200ms ease;
 }
 
-.project-manager__action svg {
+.project-manager__action.mat-mdc-icon-button {
+    --mat-mdc-button-persistent-ripple-color: var(--orange);
+    --mat-mdc-button-ripple-color: rgba(245, 77, 2, 0.12);
+    min-width: 36px;
+    min-height: 36px;
+}
+
+.project-manager__action mat-icon {
     width: 22px;
     height: 22px;
     transition: transform 200ms ease;
@@ -1196,8 +1226,8 @@ body {
     color: var(--orange);
 }
 
-.project-manager__action:hover svg,
-.project-manager__action:focus-visible svg {
+.project-manager__action:hover mat-icon,
+.project-manager__action:focus-visible mat-icon {
     transform: translate(3px, -3px) scale(1.1);
 }
 
@@ -1759,22 +1789,17 @@ body {
     text-decoration: underline;
 }
 
+.auth-mode-toggle.mat-mdc-button {
+    min-width: 0;
+    min-height: 0;
+    height: auto;
+    border-radius: 0;
+    padding: 0;
+    line-height: inherit;
+}
+
 .inquiry-form {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-.inquiry-form label,
-.login-form label {
-    display: flex;
-    min-width: 0;
-    flex-direction: column;
-    gap: 10px;
-}
-
-.inquiry-form label>span,
-.login-form label>span {
-    color: var(--muted);
-    font-size: 11px;
 }
 
 .inquiry-form input,
@@ -2081,23 +2106,23 @@ footer>* {
         padding-inline: 16px;
     }
 
-    .menu-button {
+    .menu-button.mat-mdc-icon-button {
         position: relative;
         z-index: 52;
         display: flex;
         width: 34px;
         height: 34px;
-        flex-direction: column;
+        min-width: 34px;
+        min-height: 34px;
         align-items: center;
         justify-content: center;
-        gap: 6px;
+        padding: 5px;
+        color: var(--ink);
     }
 
-    .menu-button span {
-        width: 19px;
-        height: 1px;
-        background: var(--ink);
-        transition: transform 200ms ease;
+    .menu-button mat-icon {
+        width: 24px;
+        height: 24px;
     }
 
     .nav {
@@ -2124,27 +2149,24 @@ footer>* {
         opacity: 1;
     }
 
-    .nav__close {
+    .nav__close.mat-mdc-icon-button {
         position: absolute;
         top: 22px;
         right: 16px;
         display: flex;
         width: 34px;
         height: 34px;
+        min-width: 34px;
+        min-height: 34px;
         align-items: center;
         justify-content: center;
+        padding: 5px;
+        color: var(--ink);
     }
 
-    .nav__close span {
-        position: absolute;
-        width: 19px;
-        height: 1px;
-        transform: rotate(45deg);
-        background: var(--ink);
-    }
-
-    .nav__close span:last-child {
-        transform: rotate(-45deg);
+    .nav__close mat-icon {
+        width: 24px;
+        height: 24px;
     }
 
     .hero {

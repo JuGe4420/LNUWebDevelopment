@@ -1,89 +1,117 @@
 <main>
-<section class="hero page-shell" id="top">
-  <div class="hero__aurora" aria-hidden="true"></div>
-  <div class="hero__glow" aria-hidden="true"></div>
-  <h1>We build <span>design</span><br />with impact.</h1>
-  <div class="hero__footer">
-    <p>Content production, 3D assets, branding and digital products—from UX research to UI and development.</p>
-    <a class="cta-button" routerLink="/contact">Get in touch</a>
-  </div>
-</section>
+  <section class="hero page-shell" id="top">
+    <div class="hero__aurora" aria-hidden="true"></div>
+    <div class="hero__glow" aria-hidden="true"></div>
+    <h1>We build <span>design</span><br />with impact.</h1>
+    <div class="hero__footer">
+      <p>Content production, 3D assets, branding and digital products—from UX research to UI and development.</p>
+      <a mat-stroked-button class="cta-button" routerLink="/contact">Get in touch</a>
+    </div>
+  </section>
 
-<section class="intro page-shell" id="studio">
-  <h2>Ideas should feel clear, not quiet.</h2>
-  <div class="intro__copy">
-    <p>We connect graphic design, content and technology to build brands and products people understand, use and remember.</p>
-    <a class="cta-button" routerLink="/projects">Show all projects</a>
-  </div>
-</section>
+  <section class="intro page-shell" id="studio">
+    <h2>Ideas should feel clear, not quiet.</h2>
+    <div class="intro__copy">
+      <p>We connect graphic design, content and technology to build brands and products people understand, use and remember.</p>
+      <a mat-stroked-button class="cta-button" routerLink="/projects">Show all projects</a>
+    </div>
+  </section>
 
-<section class="work page-shell" id="work">
-  <p *ngIf="featuredProjectsError()" class="featured-projects__error" role="alert">
-    {{ featuredProjectsError() }}
-  </p>
-  <p
-    *ngIf="!isLoadingFeaturedProjects() && !featuredProjectsError() && featuredProjects().length === 0"
-    class="featured-projects__empty"
-    role="status"
-  >
-    No projects are currently featured.
-  </p>
-  <div class="project-grid">
-    <ng-container *ngFor="let project of featuredProjects()">
-      <ng-container *ngIf="project.externalUrl; else featuredProjectWithoutLink">
-        <a
-          class="project-card"
-          [href]="project.externalUrl"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <ng-container *ngTemplateOutlet="featuredProjectContent"></ng-container>
-        </a>
-      </ng-container>
-      <ng-template #featuredProjectWithoutLink>
-        <article class="project-card">
-          <ng-container *ngTemplateOutlet="featuredProjectContent"></ng-container>
-        </article>
-      </ng-template>
-      <ng-template #featuredProjectContent>
-        <div class="project-card__image">
-          <img [src]="project.imageUrl" [alt]="project.title" />
-        </div>
-        <div class="project-card__meta">
-          <div>
-            <h3>{{ project.title }}</h3>
-            <p>{{ project.categoryLabel }}</p>
+  <section class="work page-shell" id="work">
+    <p *ngIf="featuredProjectsError()" class="featured-projects__error" role="alert">
+      {{ featuredProjectsError() }}
+    </p>
+    <p
+      *ngIf="!isLoadingFeaturedProjects() && !featuredProjectsError() && featuredProjects().length === 0"
+      class="featured-projects__empty"
+      role="status"
+    >
+      No projects are currently featured.
+    </p>
+    <div class="project-grid">
+      <ng-container *ngFor="let project of featuredProjects()">
+        <ng-container *ngIf="project.externalUrl; else featuredProjectWithoutLink">
+          <a
+            class="project-card"
+            [href]="project.externalUrl"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <ng-container *ngTemplateOutlet="featuredProjectContent"></ng-container>
+          </a>
+        </ng-container>
+        <ng-template #featuredProjectWithoutLink>
+          <article class="project-card">
+            <ng-container *ngTemplateOutlet="featuredProjectContent"></ng-container>
+          </article>
+        </ng-template>
+        <ng-template #featuredProjectContent>
+          <div class="project-card__image">
+            <img [src]="project.imageUrl" [alt]="project.title" />
           </div>
-          <span>{{ project.year }}</span>
+          <div class="project-card__meta">
+            <div>
+              <h3>{{ project.title }}</h3>
+              <p>{{ project.categoryLabel }}</p>
+            </div>
+            <span>{{ project.year }}</span>
+          </div>
+          <p class="project-card__summary">{{ project.description }}</p>
+          <mat-icon
+            *ngIf="project.externalUrl"
+            class="project-card__link-icon"
+            aria-hidden="true"
+          >
+            <svg viewBox="0 0 24 24" focusable="false"><use href="#external-link-arrow"></use></svg>
+          </mat-icon>
+        </ng-template>
+      </ng-container>
+    </div>
+  </section>
+
+  <section class="process page-shell" id="process">
+    <div class="process__intro">
+      <h2>From first thought to lasting system.</h2>
+      <a mat-stroked-button class="cta-button" routerLink="/contact">Start a project</a>
+    </div>
+    <div class="process__steps">
+      <table class="process-table">
+        <caption>Our process</caption>
+        <tbody>
+          <tr class="process-step">
+            <td><span>01</span></td>
+            <td><h3>Discover</h3></td>
+            <td><p>We ask hard questions, listen closely and find the tension that makes your brand worth caring about.</p></td>
+          </tr>
+          <tr class="process-step">
+            <td><span>02</span></td>
+            <td><h3>Define</h3></td>
+            <td><p>Strategy becomes a precise creative direction—clear enough to guide every decision that follows.</p></td>
+          </tr>
+          <tr class="process-step">
+            <td><span>03</span></td>
+            <td><h3>Design</h3></td>
+            <td><p>We shape identity, interface and motion as one connected system, built to be felt and remembered.</p></td>
+          </tr>
+          <tr class="process-step">
+            <td><span>04</span></td>
+            <td><h3>Deliver</h3></td>
+            <td><p>Together we refine, launch and equip your team with a system that stays powerful as you grow.</p></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="statement">
+    <div class="statement__content page-shell">
+      <div class="statement__layout">
+        <p class="statement__quote">Small team.<br /><span>Big perspectives.</span></p>
+        <div class="statement__aside">
+          <p class="statement__body">A senior team connecting brand, content, 3D and digital product.</p>
+          <a mat-stroked-button class="cta-button" routerLink="/team">Meet the team</a>
         </div>
-        <p class="project-card__summary">{{ project.description }}</p>
-        <svg
-          *ngIf="project.externalUrl"
-          class="project-card__link-icon"
-          viewBox="0 0 24 24"
-          aria-hidden="true"
-        >
-          <use href="#external-link-arrow"></use>
-        </svg>
-      </ng-template>
-    </ng-container>
-  </div>
-</section>
-
-<section class="process page-shell" id="process">
-  <div class="process__intro"><h2>From first thought to lasting system.</h2><a class="cta-button" routerLink="/contact">Start a project</a></div>
-  <div class="process__steps">
-    <table class="process-table"><caption>Our process</caption><tbody>
-      <tr class="process-step"><td><span>01</span></td><td><h3>Discover</h3></td><td><p>We ask hard questions, listen closely and find the tension that makes your brand worth caring about.</p></td></tr>
-      <tr class="process-step"><td><span>02</span></td><td><h3>Define</h3></td><td><p>Strategy becomes a precise creative direction—clear enough to guide every decision that follows.</p></td></tr>
-      <tr class="process-step"><td><span>03</span></td><td><h3>Design</h3></td><td><p>We shape identity, interface and motion as one connected system, built to be felt and remembered.</p></td></tr>
-      <tr class="process-step"><td><span>04</span></td><td><h3>Deliver</h3></td><td><p>Together we refine, launch and equip your team with a system that stays powerful as you grow.</p></td></tr>
-    </tbody></table>
-  </div>
-</section>
-
-<section class="statement"><div class="statement__content page-shell"><div class="statement__layout">
-  <p class="statement__quote">Small team.<br /><span>Big perspectives.</span></p>
-  <div class="statement__aside"><p class="statement__body">A senior team connecting brand, content, 3D and digital product.</p><a class="cta-button" routerLink="/team">Meet the team</a></div>
-</div></div></section>
+      </div>
+    </div>
+  </section>
 </main>

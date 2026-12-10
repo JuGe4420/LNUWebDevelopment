@@ -31,6 +31,7 @@
       </p>
       <button
         *ngIf="authService.currentUser()"
+        mat-stroked-button
         class="cta-button project-manager__open"
         type="button"
         aria-haspopup="dialog"
@@ -59,13 +60,14 @@
           <div class="project-manager__header">
             <h2 id="project-manager-title">{{ editingProjectId() ? 'Edit a project' : 'Add a project' }}</h2>
             <button
+              mat-icon-button
               class="dialog-close"
               type="button"
               aria-label="Close project dialog"
               title="Close"
               (click)="closeProjectDialog()"
             >
-              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#close-icon"></use></svg>
+              <mat-icon aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#close-icon"></use></svg></mat-icon>
             </button>
           </div>
           <p id="project-manager-description">Project details are saved to Firestore.</p>
@@ -156,7 +158,7 @@
               </mat-radio-group>
             </fieldset>
             <p *ngIf="saveError()" class="project-manager__message project-manager__message--error" role="alert">{{ saveError() }}</p>
-            <button class="cta-button project-manager__wide" type="submit" [disabled]="isSavingProject()">
+            <button mat-stroked-button class="cta-button project-manager__wide" type="submit" [disabled]="isSavingProject()">
               {{
                 isSavingProject()
                   ? editingProjectId()
@@ -174,21 +176,23 @@
             <div class="project-manager__header">
               <h2 id="project-manager-title">Delete project?</h2>
               <button
+                mat-icon-button
                 class="dialog-close"
                 type="button"
                 aria-label="Close delete confirmation"
                 title="Close"
                 (click)="closeProjectDialog()"
               >
-                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#close-icon"></use></svg>
+                <mat-icon aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#close-icon"></use></svg></mat-icon>
               </button>
             </div>
             <p id="project-manager-description">
               Are you sure you want to delete “{{ projectToDelete()?.title }}”? This action cannot be undone.
             </p>
             <div class="project-delete-dialog__actions">
-              <button class="cta-button" type="button" (click)="closeProjectDialog()">Cancel</button>
+              <button mat-stroked-button class="cta-button" type="button" (click)="closeProjectDialog()">Cancel</button>
               <button
+                mat-stroked-button
                 class="cta-button project-delete-dialog__confirm"
                 type="button"
                 [disabled]="deletingProjectId() !== null"
@@ -228,19 +232,19 @@
           </div>
           <h2>
             {{ project.title }}
-            <svg
+            <mat-icon
               *ngIf="project.externalUrl"
               class="work-library__link-icon"
-              viewBox="0 0 24 24"
               aria-hidden="true"
             >
-              <use href="#external-link-arrow"></use>
-            </svg>
+              <svg viewBox="0 0 24 24" focusable="false"><use href="#external-link-arrow"></use></svg>
+            </mat-icon>
           </h2>
           <p class="work-library__summary">{{ project.description }}</p>
         </ng-template>
         <button
           *ngIf="authService.currentUser()"
+          mat-icon-button
           type="button"
           class="project-manager__action"
           [attr.aria-label]="'Edit project: ' + project.title"
@@ -248,12 +252,11 @@
           [disabled]="deletingProjectId() !== null"
           (click)="openProjectDialog(project)"
         >
-          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-            <use href="#project-edit-icon"></use>
-          </svg>
+          <mat-icon aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#project-edit-icon"></use></svg></mat-icon>
         </button>
         <button
           *ngIf="authService.currentUser()"
+          mat-icon-button
           type="button"
           class="project-manager__action"
           [attr.aria-label]="
@@ -265,9 +268,7 @@
           [disabled]="deletingProjectId() !== null"
           (click)="openDeleteConfirmation(project)"
         >
-          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-            <use href="#project-delete-icon"></use>
-          </svg>
+          <mat-icon aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#project-delete-icon"></use></svg></mat-icon>
         </button>
       </article>
     </div>
@@ -278,6 +279,6 @@
       <p>Have a project in mind?</p>
       <h2>Let's make something worth remembering.</h2>
     </div>
-    <a class="cta-button" routerLink="/contact">Get in touch</a>
+    <a mat-stroked-button class="cta-button" routerLink="/contact">Get in touch</a>
   </section>
 </main>
