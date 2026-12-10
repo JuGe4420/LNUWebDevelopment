@@ -1,0 +1,301 @@
+<main class="work-page">
+  <section class="work-page__hero page-shell" id="top">
+    <div class="hero__aurora" aria-hidden="true"></div>
+    <div class="hero__glow" aria-hidden="true"></div>
+    <h1>Our work.</h1>
+    <div><p>Brand systems, content, 3D assets and digital products made for ambitious teams.</p></div>
+  </section>
+
+  <section class="work-filter page-shell" aria-label="Filter work by category">
+    <input type="radio" name="work-filter" id="filter-all" checked />
+    <input type="radio" name="work-filter" id="filter-content" />
+    <input type="radio" name="work-filter" id="filter-3d" />
+    <input type="radio" name="work-filter" id="filter-brand-ui" />
+    <input type="radio" name="work-filter" id="filter-research" />
+    <div class="work-filter__controls">
+      <label for="filter-all">Show all</label>
+      <label for="filter-content">Content production</label>
+      <label for="filter-3d">3D assets</label>
+      <label for="filter-brand-ui">Branding and UI design</label>
+      <label for="filter-research">UX research</label>
+    </div>
+
+    <div class="work-library">
+      <p *ngIf="isLoading()" class="work-library__status" role="status">Loading projects from Firestore...</p>
+      <p *ngIf="loadError()" class="work-library__status work-library__status--error" role="alert">{{ loadError() }}</p>
+      <p *ngIf="authService.stateError()" class="work-library__status work-library__status--error" role="alert">
+        {{ authService.stateError() }}
+      </p>
+      <p *ngIf="!isLoading() && !loadError() && projects().length === 0" class="work-library__status" role="status">
+        No projects have been added to Firestore yet.
+      </p>
+      <button
+        *ngIf="authService.currentUser()"
+        mat-stroked-button
+        class="cta-button project-manager__open"
+        type="button"
+        aria-haspopup="dialog"
+        aria-controls="project-form-dialog"
+        (click)="openProjectDialog()"
+      >
+        + Add a Project
+      </button>
+      <p *ngIf="deleteError()" class="work-library__status work-library__status--error" role="alert">
+        {{ deleteError() }}
+      </p>
+      <p *ngIf="saveSuccess()" class="work-library__status" role="status">{{ saveSuccess() }}</p>
+      <!-- Depending on the state, this dialog shows the form or the delete confirmation. -->
+      <dialog
+        *ngIf="authService.currentUser()"
+        #projectDialog
+        id="project-form-dialog"
+        class="project-manager__dialog"
+        [class.project-manager__dialog--confirm]="projectToDelete() !== null"
+        aria-labelledby="project-manager-title"
+        aria-describedby="project-manager-description"
+        (click)="closeProjectDialogFromBackdrop($event)"
+        (cancel)="closeProjectDialogOnCancel($event)"
+        (keydown.escape)="closeProjectDialog()"
+      >
+        <section class="project-manager" *ngIf="!projectToDelete(); else deleteConfirmation">
+          <div class="project-manager__header">
+            <h2 id="project-manager-title">{{ editingProjectId() ? 'Edit a project' : 'Add a project' }}</h2>
+            <button
+              mat-icon-button
+              class="dialog-close"
+              type="button"
+              aria-label="Close project dialog"
+              title="Close"
+              (click)="closeProjectDialog()"
+            >
+              <mat-icon aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#close-icon"></use></svg></mat-icon>
+            </button>
+          </div>
+          <p id="project-manager-description">Project details are saved to Firestore.</p>
+          <form class="project-manager__form" [formGroup]="projectForm" (ngSubmit)="saveProject()" novalidate>
+            <mat-form-field appearance="outline">
+              <mat-label>Project title</mat-label>
+              <input matInput formControlName="title" />
+              <mat-error
+                *ngIf="projectForm.controls.title.touched && projectForm.controls.title.hasError('required')"
+              >
+                A title is required.
+              </mat-error>
+              <mat-error
+                *ngIf="projectForm.controls.title.touched && projectForm.controls.title.hasError('maxlength')"
+              >
+                Keep the title under 100 characters.
+              </mat-error>
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Category</mat-label>
+              <mat-select formControlName="category">
+                <mat-option *ngFor="let category of categories" [value]="category.value">{{ category.label }}</mat-option>
+              </mat-select>
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Card label</mat-label>
+              <input matInput formControlName="categoryLabel" placeholder="e.g. UX Research / Academic Research" />
+              <mat-error
+                *ngIf="projectForm.controls.categoryLabel.touched && projectForm.controls.categoryLabel.hasError('required')"
+              >
+                A card label is required.
+              </mat-error>
+              <mat-error
+                *ngIf="projectForm.controls.categoryLabel.touched && projectForm.controls.categoryLabel.hasError('maxlength')"
+              >
+                Keep the card label under 120 characters.
+              </mat-error>
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Year</mat-label>
+              <input matInput type="number" formControlName="year" />
+              <mat-error
+                *ngIf="projectForm.controls.year.touched && projectForm.controls.year.hasError('required')"
+              >
+                A year is required.
+              </mat-error>
+              <mat-error
+                *ngIf="
+                  projectForm.controls.year.touched &&
+                  (projectForm.controls.year.hasError('min') || projectForm.controls.year.hasError('max'))
+                "
+              >
+                Enter a year between 1900 and 2100.
+              </mat-error>
+              <mat-error
+                *ngIf="projectForm.controls.year.touched && projectForm.controls.year.hasError('integer')"
+              >
+                Enter a whole year.
+              </mat-error>
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="project-manager__wide">
+              <mat-label>Description</mat-label>
+              <textarea matInput rows="3" formControlName="description"></textarea>
+              <mat-error
+                *ngIf="projectForm.controls.description.touched && projectForm.controls.description.hasError('required')"
+              >
+                A description is required.
+              </mat-error>
+              <mat-error
+                *ngIf="projectForm.controls.description.touched && projectForm.controls.description.hasError('maxlength')"
+              >
+                Keep the description under 500 characters.
+              </mat-error>
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="project-manager__wide">
+              <mat-label>Image URL</mat-label>
+              <input matInput type="url" formControlName="imageUrl" />
+              <mat-error
+                *ngIf="projectForm.controls.imageUrl.touched && projectForm.controls.imageUrl.hasError('required')"
+              >
+                An image URL is required.
+              </mat-error>
+              <mat-error
+                *ngIf="projectForm.controls.imageUrl.touched && projectForm.controls.imageUrl.hasError('url')"
+              >
+                Enter a valid HTTP or HTTPS URL.
+              </mat-error>
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="project-manager__wide">
+              <mat-label>Project URL (optional)</mat-label>
+              <input matInput type="url" formControlName="externalUrl" />
+              <mat-error
+                *ngIf="projectForm.controls.externalUrl.touched && projectForm.controls.externalUrl.hasError('url')"
+              >
+                Enter a valid HTTP or HTTPS URL.
+              </mat-error>
+            </mat-form-field>
+            <fieldset class="project-manager__featured project-manager__wide">
+              <legend>Show on the homepage?</legend>
+              <mat-radio-group formControlName="featured" aria-label="Show on the homepage">
+                <mat-radio-button [value]="true">Yes</mat-radio-button>
+                <mat-radio-button [value]="false">No</mat-radio-button>
+              </mat-radio-group>
+            </fieldset>
+            <p *ngIf="saveError()" class="project-manager__message project-manager__message--error" role="alert">{{ saveError() }}</p>
+            <button mat-stroked-button class="cta-button project-manager__wide" type="submit" [disabled]="isSavingProject()">
+              {{
+                isSavingProject()
+                  ? editingProjectId()
+                    ? 'Saving changes...'
+                    : 'Adding project...'
+                  : editingProjectId()
+                    ? 'Save changes'
+                    : 'Add project'
+              }}
+            </button>
+          </form>
+        </section>
+        <ng-template #deleteConfirmation>
+          <section class="project-manager">
+            <div class="project-manager__header">
+              <h2 id="project-manager-title">Delete project?</h2>
+              <button
+                mat-icon-button
+                class="dialog-close"
+                type="button"
+                aria-label="Close delete confirmation"
+                title="Close"
+                (click)="closeProjectDialog()"
+              >
+                <mat-icon aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#close-icon"></use></svg></mat-icon>
+              </button>
+            </div>
+            <p id="project-manager-description">
+              Are you sure you want to delete “{{ projectToDelete()?.title }}”? This action cannot be undone.
+            </p>
+            <div class="project-delete-dialog__actions">
+              <button mat-stroked-button class="cta-button" type="button" (click)="closeProjectDialog()">Cancel</button>
+              <button
+                mat-stroked-button
+                class="cta-button project-delete-dialog__confirm"
+                type="button"
+                [disabled]="deletingProjectId() !== null"
+                (click)="confirmDeleteProject()"
+              >
+                Delete project
+              </button>
+            </div>
+          </section>
+        </ng-template>
+      </dialog>
+      <!-- Project cards may link externally; edit and delete actions require sign-in. -->
+      <article
+        *ngFor="let project of projects()"
+        class="work-library__card"
+        [ngClass]="'category-' + project.category"
+      >
+        <ng-container *ngIf="project.externalUrl; else projectWithoutLink">
+          <a
+            class="work-library__card-link"
+            [href]="project.externalUrl"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <ng-container *ngTemplateOutlet="projectCardContent"></ng-container>
+          </a>
+        </ng-container>
+        <ng-template #projectWithoutLink>
+          <div class="work-library__card-link">
+            <ng-container *ngTemplateOutlet="projectCardContent"></ng-container>
+          </div>
+        </ng-template>
+        <ng-template #projectCardContent>
+          <img [src]="project.imageUrl" [alt]="project.title" />
+          <div class="work-library__meta">
+            <p>{{ project.categoryLabel }}</p>
+            <span>{{ project.year }}</span>
+          </div>
+          <h2>
+            {{ project.title }}
+            <mat-icon
+              *ngIf="project.externalUrl"
+              class="work-library__link-icon"
+              aria-hidden="true"
+            >
+              <svg viewBox="0 0 24 24" focusable="false"><use href="#external-link-arrow"></use></svg>
+            </mat-icon>
+          </h2>
+          <p class="work-library__summary">{{ project.description }}</p>
+        </ng-template>
+        <button
+          *ngIf="authService.currentUser()"
+          mat-icon-button
+          type="button"
+          class="project-manager__action"
+          [attr.aria-label]="'Edit project: ' + project.title"
+          [title]="'Edit project: ' + project.title"
+          [disabled]="deletingProjectId() !== null"
+          (click)="openProjectDialog(project)"
+        >
+          <mat-icon aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#project-edit-icon"></use></svg></mat-icon>
+        </button>
+        <button
+          *ngIf="authService.currentUser()"
+          mat-icon-button
+          type="button"
+          class="project-manager__action"
+          [attr.aria-label]="
+            deletingProjectId() === project.id
+              ? 'Deleting project: ' + project.title
+              : 'Delete project: ' + project.title
+          "
+          [title]="deletingProjectId() === project.id ? 'Deleting project...' : 'Delete project'"
+          [disabled]="deletingProjectId() !== null"
+          (click)="openDeleteConfirmation(project)"
+        >
+          <mat-icon aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#project-delete-icon"></use></svg></mat-icon>
+        </button>
+      </article>
+    </div>
+  </section>
+
+  <section class="work-cta page-shell">
+    <div>
+      <p>Have a project in mind?</p>
+      <h2>Let's make something worth remembering.</h2>
+    </div>
+    <a mat-stroked-button class="cta-button" routerLink="/contact">Get in touch</a>
+  </section>
+</main>

@@ -1,0 +1,43 @@
+# Visual Studio
+.vs/
+
+# Angular project build output
+/dualog-studio/dist
+/dualog-studio/tmp
+/dualog-studio/out-tsc
+/dualog-studio/bazel-out
+/dualog-studio/.angular/cache
+/dualog-studio/coverage
+/dualog-studio/typings
+
+# Node
+/dualog-studio/node_modules
+dualog-studio/**/npm-debug.log
+dualog-studio/**/yarn-error.log
+
+# IDEs and editors
+dualog-studio/**/.idea/
+dualog-studio/**/.project
+dualog-studio/**/.classpath
+dualog-studio/**/.c9/
+dualog-studio/**/*.launch
+dualog-studio/**/.settings/
+dualog-studio/**/.sublime-workspace
+dualog-studio/.vscode/*
+!dualog-studio/.vscode/settings.json
+!dualog-studio/.vscode/tasks.json
+!dualog-studio/.vscode/launch.json
+!dualog-studio/.vscode/extensions.json
+!dualog-studio/.vscode/mcp.json
+dualog-studio/**/.history/*
+
+# Miscellaneous
+dualog-studio/**/.sass-cache/
+/dualog-studio/connect.lock
+dualog-studio/**/libpeerconnection.log
+dualog-studio/**/testem.log
+dualog-studio/**/__screenshots__/
+
+# System files
+dualog-studio/**/.DS_Store
+dualog-studio/**/Thumbs.db
