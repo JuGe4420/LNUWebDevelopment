@@ -23,78 +23,261 @@
     <div class="work-library">
       <p *ngIf="isLoading()" class="work-library__status" role="status">Loading projects from Firestore...</p>
       <p *ngIf="loadError()" class="work-library__status work-library__status--error" role="alert">{{ loadError() }}</p>
+      <p *ngIf="authService.stateError()" class="work-library__status work-library__status--error" role="alert">
+        {{ authService.stateError() }}
+      </p>
       <p *ngIf="!isLoading() && !loadError() && projects().length === 0" class="work-library__status" role="status">
         No projects have been added to Firestore yet.
       </p>
-      <a
+      <button
+        *ngIf="authService.currentUser()"
+        class="cta-button project-manager__open"
+        type="button"
+        aria-haspopup="dialog"
+        aria-controls="project-form-dialog"
+        (click)="openProjectDialog()"
+      >
+        + Add a Project
+      </button>
+      <p *ngIf="deleteError()" class="work-library__status work-library__status--error" role="alert">
+        {{ deleteError() }}
+      </p>
+      <p *ngIf="saveSuccess()" class="work-library__status" role="status">{{ saveSuccess() }}</p>
+      <dialog
+        *ngIf="authService.currentUser()"
+        #projectDialog
+        id="project-form-dialog"
+        class="project-manager__dialog"
+        [class.project-manager__dialog--confirm]="projectToDelete() !== null"
+        aria-labelledby="project-manager-title"
+        aria-describedby="project-manager-description"
+        (click)="closeProjectDialogFromBackdrop($event)"
+        (cancel)="closeProjectDialogOnCancel($event)"
+        (keydown.escape)="closeProjectDialog()"
+      >
+        <section class="project-manager" *ngIf="!projectToDelete(); else deleteConfirmation">
+          <div class="project-manager__header">
+            <h2 id="project-manager-title">{{ editingProjectId() ? 'Edit a project' : 'Add a project' }}</h2>
+            <button
+              class="dialog-close"
+              type="button"
+              aria-label="Close project dialog"
+              title="Close"
+              (click)="closeProjectDialog()"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#close-icon"></use></svg>
+            </button>
+          </div>
+          <p id="project-manager-description">Project details are saved to Firestore.</p>
+          <form class="project-manager__form" [formGroup]="projectForm" (ngSubmit)="saveProject()" novalidate>
+            <mat-form-field appearance="outline">
+              <mat-label>Project title</mat-label>
+              <input matInput formControlName="title" />
+              <mat-error
+                *ngIf="projectForm.controls.title.touched && projectForm.controls.title.hasError('required')"
+              >
+                A title is required.
+              </mat-error>
+              <mat-error
+                *ngIf="projectForm.controls.title.touched && projectForm.controls.title.hasError('maxlength')"
+              >
+                Keep the title under 100 characters.
+              </mat-error>
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Category</mat-label>
+              <mat-select formControlName="category">
+                <mat-option *ngFor="let category of categories" [value]="category.value">{{ category.label }}</mat-option>
+              </mat-select>
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Card label</mat-label>
+              <input matInput formControlName="categoryLabel" placeholder="e.g. UX Research / Academic Research" />
+              <mat-error
+                *ngIf="projectForm.controls.categoryLabel.touched && projectForm.controls.categoryLabel.hasError('required')"
+              >
+                A card label is required.
+              </mat-error>
+              <mat-error
+                *ngIf="projectForm.controls.categoryLabel.touched && projectForm.controls.categoryLabel.hasError('maxlength')"
+              >
+                Keep the card label under 120 characters.
+              </mat-error>
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Year</mat-label>
+              <input matInput type="number" formControlName="year" />
+              <mat-error
+                *ngIf="projectForm.controls.year.touched && projectForm.controls.year.hasError('required')"
+              >
+                A year is required.
+              </mat-error>
+              <mat-error
+                *ngIf="
+                  projectForm.controls.year.touched &&
+                  (projectForm.controls.year.hasError('min') || projectForm.controls.year.hasError('max'))
+                "
+              >
+                Enter a year between 1900 and 2100.
+              </mat-error>
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="project-manager__wide">
+              <mat-label>Description</mat-label>
+              <textarea matInput rows="3" formControlName="description"></textarea>
+              <mat-error
+                *ngIf="projectForm.controls.description.touched && projectForm.controls.description.hasError('required')"
+              >
+                A description is required.
+              </mat-error>
+              <mat-error
+                *ngIf="projectForm.controls.description.touched && projectForm.controls.description.hasError('maxlength')"
+              >
+                Keep the description under 500 characters.
+              </mat-error>
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="project-manager__wide">
+              <mat-label>Image URL</mat-label>
+              <input matInput type="url" formControlName="imageUrl" />
+              <mat-error
+                *ngIf="projectForm.controls.imageUrl.touched && projectForm.controls.imageUrl.hasError('required')"
+              >
+                An image URL is required.
+              </mat-error>
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="project-manager__wide">
+              <mat-label>Project URL (optional)</mat-label>
+              <input matInput type="url" formControlName="externalUrl" />
+            </mat-form-field>
+            <fieldset class="project-manager__featured project-manager__wide">
+              <legend>Show on the homepage?</legend>
+              <mat-radio-group formControlName="featured" aria-label="Show on the homepage">
+                <mat-radio-button [value]="true">Yes</mat-radio-button>
+                <mat-radio-button [value]="false">No</mat-radio-button>
+              </mat-radio-group>
+            </fieldset>
+            <p *ngIf="saveError()" class="project-manager__message project-manager__message--error" role="alert">{{ saveError() }}</p>
+            <button class="cta-button project-manager__wide" type="submit" [disabled]="isSavingProject()">
+              {{
+                isSavingProject()
+                  ? editingProjectId()
+                    ? 'Saving changes...'
+                    : 'Adding project...'
+                  : editingProjectId()
+                    ? 'Save changes'
+                    : 'Add project'
+              }}
+            </button>
+          </form>
+        </section>
+        <ng-template #deleteConfirmation>
+          <section class="project-manager">
+            <div class="project-manager__header">
+              <h2 id="project-manager-title">Delete project?</h2>
+              <button
+                class="dialog-close"
+                type="button"
+                aria-label="Close delete confirmation"
+                title="Close"
+                (click)="closeProjectDialog()"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#close-icon"></use></svg>
+              </button>
+            </div>
+            <p id="project-manager-description">
+              Are you sure you want to delete “{{ projectToDelete()?.title }}”? This action cannot be undone.
+            </p>
+            <div class="project-delete-dialog__actions">
+              <button class="cta-button" type="button" (click)="closeProjectDialog()">Cancel</button>
+              <button
+                class="cta-button project-delete-dialog__confirm"
+                type="button"
+                [disabled]="deletingProjectId() !== null"
+                (click)="confirmDeleteProject()"
+              >
+                Delete project
+              </button>
+            </div>
+          </section>
+        </ng-template>
+      </dialog>
+      <article
         *ngFor="let project of projects()"
         class="work-library__card"
-        [class]="'work-library__card category-' + project.category"
-        [href]="project.externalUrl"
-        target="_blank"
-        rel="noopener noreferrer"
+        [ngClass]="'category-' + project.category"
       >
-        <img [src]="project.imageUrl" [alt]="project.title" />
-        <div><p>{{ project.categoryLabel }}</p><span>{{ project.year }}</span></div>
-        <h2>{{ project.title }} <svg class="work-library__link-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#external-link-arrow"></use></svg></h2>
-        <p class="work-library__summary">{{ project.description }}</p>
-      </a>
-      <a class="work-library__card category-content" href="https://drive.google.com/drive/folders/1DYTa2SRRX9w5SYRrdJNVJdLeC7k0mgNj?usp=sharing" target="_blank" rel="noopener noreferrer">
-        <img src="assets/pictures/content/Design/PlakatRundgangHSFlensburg.png" alt="Plakat Rundgang Hochschule Flensburg" />
-        <div><p>Graphic Design / Editorial / Print</p><span>2025</span></div>
-        <h2>Rundgang HS Flensburg <svg class="work-library__link-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#external-link-arrow"></use></svg></h2>
-        <p class="work-library__summary">An event poster designed and art directed for Hochschule Flensburg, from concept through to print-ready layout.</p>
-      </a>
-      <a class="work-library__card category-brand-ui" href="https://www.miarabe-art.de" target="_blank" rel="noopener noreferrer">
-        <img src="assets/pictures/content/Design/MiaRabeWebsite.png" alt="Mia Rabe Website" />
-        <div><p>Web Design / UI / Portfolio</p><span>2025</span></div>
-        <h2>Mia Rabe — Portfolio Künstlerin <svg class="work-library__link-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#external-link-arrow"></use></svg></h2>
-        <p class="work-library__summary">A clean, minimal portfolio website designed to showcase an artist's work and create a clear digital presence.</p>
-      </a>
-      <a class="work-library__card category-3d" href="https://drive.google.com/drive/folders/1H3gOHLUIA5ldTdJXq2iXQjAyV4Zp8S1x?usp=sharing" target="_blank" rel="noopener noreferrer">
-        <img src="assets/pictures/content/3D/3DRendering.png" alt="Lego Minifigure CGI Rendering" />
-        <div><p>3D Lighting / Shading / Rendering</p><span>2025</span></div>
-        <h2>Lego Study — CGI Rendering <svg class="work-library__link-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#external-link-arrow"></use></svg></h2>
-        <p class="work-library__summary">A CGI lighting and rendering study exploring realistic materials, fine surface details and cinematic studio lighting.</p>
-      </a>
-      <a class="work-library__card category-3d" href="https://drive.google.com/drive/folders/1FDO7btqngdBo2mFELggw_yZ-QfU2s9bs?usp=sharing" target="_blank" rel="noopener noreferrer">
-        <img src="assets/pictures/content/3D/3DHand.png" alt="Digital Anatomy 3D Hand Modeling" />
-        <div><p>3D Modeling / Sculpting / Topology</p><span>2025</span></div>
-        <h2>Digital Anatomy — 3D Hand Modeling <svg class="work-library__link-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#external-link-arrow"></use></svg></h2>
-        <p class="work-library__summary">An organic 3D hand model sculpted with carefully considered anatomy, proportions and topology.</p>
-      </a>
-      <a class="work-library__card category-brand-ui" href="https://www.figma.com/proto/bBiF9vaB9DSiBK88U4BrUw/Untitled?page-id=0%3A1&amp;node-id=20-487&amp;starting-point-node-id=3%3A809&amp;t=YUS9Jtr148NNshN7-1" target="_blank" rel="noopener noreferrer">
-        <img src="assets/pictures/TravelBlog_MockUp.png" alt="Around South East Asia travel guide" />
-        <div><p>Digital Product / UX &amp; UI Design / Travel</p><span>2025</span></div>
-        <h2>Webdesign Travelblog <svg class="work-library__link-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#external-link-arrow"></use></svg></h2>
-        <p class="work-library__summary">A responsive travel guide that turns a journey through Southeast Asia into an immersive visual experience.</p>
-      </a>
-      <article class="work-library__card category-brand-ui">
-        <img src="assets/pictures/ZimmerMedizinsysteme_Branding.png" alt="Zimmer Medizinsysteme brand identity mockup" />
-        <div><p>Branding / Logo Design / Graphic Design</p><span>2023</span></div>
-        <h2>Zimmer Medizinsysteme</h2>
-        <p class="work-library__summary">A distinctive brand identity for a medical systems company, spanning logo design, graphic design and branded materials.</p>
+        <ng-container *ngIf="project.externalUrl; else projectWithoutLink">
+          <a
+            class="work-library__card-link"
+            [href]="project.externalUrl"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <ng-container *ngTemplateOutlet="projectCardContent"></ng-container>
+          </a>
+        </ng-container>
+        <ng-template #projectWithoutLink>
+          <div class="work-library__card-link">
+            <ng-container *ngTemplateOutlet="projectCardContent"></ng-container>
+          </div>
+        </ng-template>
+        <ng-template #projectCardContent>
+          <img [src]="project.imageUrl" [alt]="project.title" />
+          <div class="work-library__meta">
+            <p>{{ project.categoryLabel }}</p>
+            <span>{{ project.year }}</span>
+          </div>
+          <h2>
+            {{ project.title }}
+            <svg
+              *ngIf="project.externalUrl"
+              class="work-library__link-icon"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <use href="#external-link-arrow"></use>
+            </svg>
+          </h2>
+          <p class="work-library__summary">{{ project.description }}</p>
+        </ng-template>
+        <button
+          *ngIf="authService.currentUser()"
+          type="button"
+          class="project-manager__action"
+          [attr.aria-label]="'Edit project: ' + project.title"
+          [title]="'Edit project: ' + project.title"
+          [disabled]="deletingProjectId() !== null"
+          (click)="openProjectDialog(project)"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <use href="#project-edit-icon"></use>
+          </svg>
+        </button>
+        <button
+          *ngIf="authService.currentUser()"
+          type="button"
+          class="project-manager__action"
+          [attr.aria-label]="
+            deletingProjectId() === project.id
+              ? 'Deleting project: ' + project.title
+              : 'Delete project: ' + project.title
+          "
+          [title]="deletingProjectId() === project.id ? 'Deleting project...' : 'Delete project'"
+          [disabled]="deletingProjectId() !== null"
+          (click)="openDeleteConfirmation(project)"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <use href="#project-delete-icon"></use>
+          </svg>
+        </button>
       </article>
-      <a class="work-library__card category-research" href="https://dl.acm.org/doi/10.1145/3828158.3838249" target="_blank" rel="noopener noreferrer">
-        <img src="assets/pictures/AutoUI_PosterMadness.png" alt="AutoUI research poster" />
-        <div><p>UX Research / Academic Research / AI Interaction Design</p><span>2026</span></div>
-        <h2>AutoUI Research Paper <svg class="work-library__link-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#external-link-arrow"></use></svg></h2>
-        <p class="work-library__summary">An academic UX research project exploring how personality profiles can guide an automotive copilot's emotional support for drivers.</p>
-      </a>
-      <a class="work-library__card category-research" href="https://www.figma.com/deck/U4XyQbI6sWSePfMhUCqDCS" target="_blank" rel="noopener noreferrer">
-        <img src="assets/pictures/NUIProject_RollingJustin.png" alt="Humanoid robot interface" />
-        <div><p>UX Research / Natural User Interfaces / Human-Robot Interaction</p><span>2026</span></div>
-        <h2>NUI for Humanoid Robots <svg class="work-library__link-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#external-link-arrow"></use></svg></h2>
-        <p class="work-library__summary">UX research exploring natural user interfaces for humanoid robots, conducted in collaboration with the German Aerospace Center (DLR).</p>
-      </a>
-      <a class="work-library__card category-brand-ui" href="https://www.figma.com/make/Rx1ZI6eEgHR40rcyX2ii3Y/iOS-prototype?fullscreen=1&amp;t=Eu9WXD4Q1367rCX6-1&amp;code-node-id=0-9" target="_blank" rel="noopener noreferrer">
-        <img src="assets/pictures/AppDesign_Mockup.png" alt="Crisis Alert app" />
-        <div><p>Mobile-First / App Design / User-Centered Design</p><span>2025</span></div>
-        <h2>App Design - Crisis Alert <svg class="work-library__link-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#external-link-arrow"></use></svg></h2>
-        <p class="work-library__summary">A mobile-first alert app that helps people navigate emergencies with timely warnings, saved evacuation routes and clear local information.</p>
-      </a>
     </div>
   </section>
 
-  <section class="work-cta page-shell"><div><p>Have a project in mind?</p><h2>Let's make something worth remembering.</h2></div><a class="cta-button" routerLink="/contact">Get in touch</a></section>
+  <section class="work-cta page-shell">
+    <div>
+      <p>Have a project in mind?</p>
+      <h2>Let's make something worth remembering.</h2>
+    </div>
+    <a class="cta-button" routerLink="/contact">Get in touch</a>
+  </section>
 </main>

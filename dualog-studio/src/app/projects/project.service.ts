@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import type { Project } from './project.model';
+import type { Project, ProjectInput } from './project.model';
 
 @Injectable({ providedIn: 'root' })
 export class ProjectService {
@@ -27,6 +27,36 @@ export class ProjectService {
         };
       })
       .sort((first, second) => first.sortOrder - second.sortOrder);
+  }
+
+  async getFeatured(): Promise<Project[]> {
+    return (await this.getAll()).filter((project) => project.featured);
+  }
+
+  async create(project: ProjectInput): Promise<Project> {
+    const [{ db }, { addDoc, collection }] = await Promise.all([
+      import('../firebase'),
+      import('firebase/firestore'),
+    ]);
+    const document = await addDoc(collection(db, 'projects'), project);
+
+    return { ...project, id: document.id };
+  }
+
+  async update(projectId: string, project: ProjectInput): Promise<void> {
+    const [{ db }, { doc, updateDoc }] = await Promise.all([
+      import('../firebase'),
+      import('firebase/firestore'),
+    ]);
+    await updateDoc(doc(db, 'projects', projectId), project);
+  }
+
+  async delete(projectId: string): Promise<void> {
+    const [{ db }, { deleteDoc, doc }] = await Promise.all([
+      import('../firebase'),
+      import('firebase/firestore'),
+    ]);
+    await deleteDoc(doc(db, 'projects', projectId));
   }
 
   private readString(data: Record<string, unknown>, field: string): string {

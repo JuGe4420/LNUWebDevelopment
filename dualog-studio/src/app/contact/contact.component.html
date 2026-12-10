@@ -15,18 +15,9 @@
         <mat-form-field appearance="outline"><mat-label>Company or project</mat-label><input matInput type="text" name="project" placeholder="Optional" /></mat-form-field>
         <mat-form-field appearance="outline"><mat-label>Project type</mat-label><mat-select name="project-type"><mat-option value="">Select a discipline</mat-option><mat-option value="Content production">Content production</mat-option><mat-option value="3D assets">3D assets</mat-option><mat-option value="Branding and UI design">Branding and UI design</mat-option><mat-option value="UX research">UX research</mat-option><mat-option value="Digital product development">Digital product development</mat-option></mat-select></mat-form-field>
         <mat-form-field class="inquiry-form__message" appearance="outline"><mat-label>Your message</mat-label><textarea matInput name="message" rows="6" placeholder="A little about your project, timeline and what you need." required></textarea></mat-form-field>
-        <button mat-flat-button class="cta-button" type="submit">Send email</button>
+        <button class="cta-button" type="submit">Send email</button>
       </form>
     </div>
-
-    <aside class="contact-panel contact-panel--login" id="login">
-      <div class="contact-panel__heading"><p>Client area</p><h2>Welcome back.</h2><span>Sign in to access your client workspace.</span></div>
-      <form class="login-form">
-        <mat-form-field appearance="outline"><mat-label>Email address</mat-label><input matInput type="email" name="username" placeholder="you@example.com" required /></mat-form-field>
-        <mat-form-field appearance="outline"><mat-label>Password</mat-label><input matInput type="password" name="password" placeholder="At least 8 characters" required /><mat-hint>At least 8 characters, 2 uppercase letters, 1 number, and 1 special character.</mat-hint></mat-form-field>
-        <button mat-flat-button class="cta-button" type="submit">Sign in</button>
-      </form>
-    </aside>
 
     <section class="contact-panel contact-panel--location" id="location">
       <div class="contact-panel__heading"><p>Studio location</p><h2>Where to find us.</h2><span>Berlin — Worldwide</span><div class="contact-location__details"><address>Berlin, Germany</address><a href="https://maps.google.com/?q=Berlin" target="_blank" rel="noopener noreferrer" class="contact-location__link">View on Google Maps ↗</a></div></div>

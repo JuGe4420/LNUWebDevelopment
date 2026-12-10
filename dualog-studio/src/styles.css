@@ -168,15 +168,32 @@ body {
     font-size: 13px;
 }
 
-.nav a {
+.nav a,
+.nav__auth {
     text-decoration: none;
 }
 
 .nav a:hover,
 .nav a:focus-visible,
-.nav a[aria-current="page"] {
+.nav a[aria-current="page"],
+.nav__auth:hover,
+.nav__auth:focus-visible {
     text-decoration: underline;
     text-underline-offset: 5px;
+}
+
+.nav__auth {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    font: inherit;
+}
+
+.nav__auth:disabled {
+    cursor: wait;
+    opacity: 0.65;
 }
 
 .nav__contact {
@@ -401,18 +418,23 @@ body {
         transform 120ms ease;
 }
 
-.cta-button:hover,
-.cta-button:focus-visible {
+.cta-button:hover:not(:disabled),
+.cta-button:focus-visible:not(:disabled) {
     border-color: var(--orange);
     background: var(--orange);
     color: var(--night-deep);
 }
 
-.cta-button:active {
+.cta-button:active:not(:disabled) {
     transform: scale(0.97);
     border-color: var(--orange);
     background: var(--orange);
     color: var(--night-deep);
+}
+
+.cta-button:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
 }
 
 .intro {
@@ -925,6 +947,270 @@ body {
     min-width: 0;
 }
 
+.work-library__card-link {
+    display: block;
+    color: inherit;
+    text-decoration: none;
+}
+
+.project-manager {
+    grid-column: 1 / -1;
+    padding: clamp(24px, 4vw, 48px);
+    border: 1px solid var(--line);
+    border-radius: 28px;
+    background: var(--night);
+}
+
+.project-manager__open {
+    grid-column: 1 / -1;
+    justify-self: start;
+}
+
+.project-manager__dialog {
+    box-sizing: border-box;
+    width: min(760px, calc(100vw - 32px));
+    max-width: none;
+    max-height: calc(100dvh - 32px);
+    margin: auto;
+    padding: 0;
+    overflow-y: auto;
+    border: 0;
+    background: transparent;
+    color: var(--ink);
+}
+
+.project-manager__dialog::backdrop,
+.login-dialog::backdrop {
+    background: rgba(7, 3, 12, 0.78);
+    backdrop-filter: blur(4px);
+}
+
+.login-dialog {
+    box-sizing: border-box;
+    width: min(480px, calc(100vw - 32px));
+    max-width: none;
+    max-height: calc(100dvh - 32px);
+    margin: auto;
+    padding: 0;
+    overflow-y: auto;
+    border: 0;
+    background: transparent;
+    color: var(--ink);
+}
+
+.project-manager__dialog--confirm {
+    width: min(460px, calc(100vw - 32px));
+}
+
+.project-delete-dialog__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 12px;
+}
+
+.project-delete-dialog__confirm {
+    border-color: var(--orange);
+    background: var(--orange);
+    color: var(--night-deep);
+}
+
+.project-delete-dialog__confirm:hover:not(:disabled) {
+    filter: brightness(1.08);
+}
+
+.login-dialog__content {
+    padding: clamp(24px, 4vw, 40px);
+    border: 1px solid var(--line);
+    border-radius: 28px;
+    background: var(--night);
+}
+
+.login-dialog__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.login-dialog__header > div > p {
+    color: var(--orange);
+    font-family: "Coco Sharp", "Inter", sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+.login-dialog__header h2 {
+    margin: 18px 0 0;
+    font-family: "Coco Sharp", "Inter", sans-serif;
+    font-size: clamp(28px, 5vw, 40px);
+    line-height: 1;
+}
+
+.login-dialog__content > p {
+    margin: 18px 0 0;
+    color: var(--muted);
+}
+
+.login-dialog .login-form {
+    grid-template-columns: 1fr;
+    gap: 18px;
+    margin-top: 24px;
+}
+
+.login-dialog .login-form .mat-mdc-form-field {
+    width: 100%;
+}
+
+.login-dialog__signed-in,
+.login-dialog__loading {
+    margin-top: 24px;
+    color: var(--muted);
+}
+
+.project-manager__dialog .project-manager {
+    width: 100%;
+    margin: 0;
+}
+
+.project-manager__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.dialog-close {
+    display: inline-grid;
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--ink);
+    cursor: pointer;
+    transition:
+        color 200ms ease,
+        transform 200ms ease;
+}
+
+.dialog-close svg {
+    width: 22px;
+    height: 22px;
+}
+
+.dialog-close:hover,
+.dialog-close:focus-visible {
+    color: var(--orange);
+    transform: rotate(90deg);
+}
+
+.dialog-close:focus-visible {
+    outline: 1px solid var(--orange);
+    outline-offset: 3px;
+    flex-shrink: 0;
+}
+
+.project-manager h2 {
+    margin: 0;
+    font-family: "Coco Sharp", "Inter", sans-serif;
+    font-size: clamp(28px, 3vw, 40px);
+}
+
+.project-manager > p {
+    margin: 10px 0 28px;
+    color: var(--muted);
+}
+
+.project-manager__form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 22px;
+}
+
+.project-manager__form .mat-mdc-form-field {
+    width: 100%;
+}
+
+.project-manager__wide {
+    grid-column: 1 / -1;
+}
+
+.project-manager__featured {
+    padding: 0;
+    border: 0;
+}
+
+.project-manager__featured legend {
+    margin-bottom: 10px;
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.project-manager__featured mat-radio-button+mat-radio-button {
+    margin-left: 18px;
+}
+
+.project-manager__message {
+    grid-column: 1 / -1;
+    margin: 0;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.project-manager__message--error {
+    color: var(--orange);
+}
+
+.project-manager__action {
+    display: inline-grid;
+    width: 36px;
+    height: 36px;
+    place-items: center;
+    margin-top: 14px;
+    margin-right: 8px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--ink);
+    cursor: pointer;
+    transition:
+        color 200ms ease,
+        transform 200ms ease;
+}
+
+.project-manager__action svg {
+    width: 22px;
+    height: 22px;
+    transition: transform 200ms ease;
+}
+
+.project-manager__action:hover,
+.project-manager__action:focus-visible {
+    color: var(--orange);
+}
+
+.project-manager__action:hover svg,
+.project-manager__action:focus-visible svg {
+    transform: translate(3px, -3px) scale(1.1);
+}
+
+.project-manager__action:focus-visible {
+    outline: 1px solid var(--orange);
+    outline-offset: 3px;
+}
+
+.project-manager__action:disabled {
+    cursor: wait;
+    opacity: 0.5;
+}
+
 .work-library__status {
     grid-column: 1 / -1;
     margin: 0;
@@ -933,6 +1219,17 @@ body {
 
 .work-library__status--error {
     color: var(--orange);
+}
+
+.featured-projects__error {
+    margin: 0 0 16px;
+    color: var(--orange);
+    font-size: 13px;
+}
+
+.featured-projects__empty {
+    margin: 0;
+    color: var(--muted);
 }
 
 .work-library__card img {
@@ -951,7 +1248,7 @@ body {
     filter: saturate(1) brightness(0.9) contrast(1.04);
 }
 
-.work-library__card>div {
+.work-library__meta {
     display: flex;
     justify-content: space-between;
     gap: 24px;
@@ -1035,87 +1332,6 @@ body {
 
 .about-cta .cta-button {
     grid-column: 2;
-}
-
-.contact-form {
-    display: grid;
-    grid-template-columns: minmax(280px, 0.8fr) minmax(0, 1.2fr);
-    gap: clamp(70px, 10vw, 150px);
-    border-top: 1px solid var(--line);
-    padding-block: 130px 150px;
-}
-
-.contact-form__intro h2 {
-    max-width: 600px;
-    font-family: "Coco Sharp", "Inter", sans-serif;
-    font-size: clamp(40px, 5vw, 70px);
-    font-weight: 700;
-    line-height: 0.96;
-    letter-spacing: -0.055em;
-    text-transform: uppercase;
-}
-
-.contact-form form {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 30px 22px;
-}
-
-.contact-form label {
-    display: flex;
-    min-width: 0;
-    flex-direction: column;
-    gap: 11px;
-}
-
-.contact-form label>span {
-    color: var(--muted);
-    font-size: 11px;
-}
-
-.contact-form input,
-.contact-form select,
-.contact-form textarea {
-    width: 100%;
-    border: 0;
-    border-bottom: 1px solid rgba(242, 240, 239, 0.3);
-    border-radius: 0;
-    outline: 0;
-    background: transparent;
-    color: var(--ink);
-    font: inherit;
-    font-size: 15px;
-    transition: border-color 180ms ease;
-}
-
-.contact-form input,
-.contact-form select {
-    height: 48px;
-}
-
-.contact-form textarea {
-    min-height: 120px;
-    resize: vertical;
-}
-
-.contact-form select option {
-    background: var(--night);
-    color: var(--ink);
-}
-
-.contact-form input:focus,
-.contact-form select:focus,
-.contact-form textarea:focus {
-    border-color: var(--orange);
-}
-
-.contact-form__message {
-    grid-column: 1 / -1;
-}
-
-.contact-form form .cta-button {
-    margin-top: 8px;
-    cursor: pointer;
 }
 
 .about-page {
@@ -1426,10 +1642,6 @@ body {
     padding-block: 100px 120px;
 }
 
-.contact-panel--login {
-    padding-bottom: 100px;
-}
-
 .contact-location__details {
     margin-top: 32px;
     display: flex;
@@ -1510,18 +1722,41 @@ body {
     margin-top: 58px;
 }
 
-.contact-panel .inquiry-form,
-.contact-panel .login-form {
+.contact-panel .inquiry-form {
     margin-top: 0;
 }
 
-.contact-panel .inquiry-form .mat-mdc-form-field,
-.contact-panel .login-form .mat-mdc-form-field {
+.contact-panel .inquiry-form .mat-mdc-form-field {
     width: 100%;
 }
 
 .contact-panel .mat-mdc-form-field .mat-mdc-form-field-infix {
     min-height: 48px;
+}
+
+.auth-feedback {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.auth-feedback--error {
+    color: var(--orange);
+}
+
+.auth-mode-switch {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.auth-mode-toggle {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--orange);
+    cursor: pointer;
+    font: inherit;
+    text-decoration: underline;
 }
 
 .inquiry-form {
@@ -1604,18 +1839,6 @@ body {
     width: fit-content;
     margin-top: 8px;
     cursor: pointer;
-}
-
-.login-form small {
-    color: var(--muted);
-    font-size: 10px;
-    line-height: 1.4;
-}
-
-.login-form__status {
-    color: var(--orange);
-    font-size: 11px;
-    line-height: 1.5;
 }
 
 footer {
@@ -2229,14 +2452,21 @@ footer>* {
         gap: 62px;
     }
 
+    .project-manager__form {
+        grid-template-columns: 1fr;
+    }
+
+    .project-manager__wide {
+        grid-column: 1;
+    }
+
     .work-library__card img {
         height: 370px;
         border-radius: 26px;
     }
 
     .work-cta,
-    .about-cta,
-    .contact-form {
+    .about-cta {
         grid-template-columns: 1fr;
         gap: 48px;
         padding-block: 90px 110px;
@@ -2250,18 +2480,6 @@ footer>* {
     .about-cta .cta-button {
         grid-column: 1;
         margin-top: -16px;
-    }
-
-    .contact-form__intro h2 {
-        font-size: 44px;
-    }
-
-    .contact-form form {
-        grid-template-columns: 1fr;
-    }
-
-    .contact-form__message {
-        grid-column: 1;
     }
 
     .contact-hero {

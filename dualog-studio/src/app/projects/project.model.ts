@@ -10,3 +10,5 @@ export interface Project {
   featured: boolean;
   sortOrder: number;
 }
+
+export type ProjectInput = Omit<Project, 'id'>;

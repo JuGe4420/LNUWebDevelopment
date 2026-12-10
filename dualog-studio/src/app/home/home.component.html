@@ -1,3 +1,4 @@
+<main>
 <section class="hero page-shell" id="top">
   <div class="hero__aurora" aria-hidden="true"></div>
   <div class="hero__glow" aria-hidden="true"></div>
@@ -17,31 +18,55 @@
 </section>
 
 <section class="work page-shell" id="work">
+  <p *ngIf="featuredProjectsError()" class="featured-projects__error" role="alert">
+    {{ featuredProjectsError() }}
+  </p>
+  <p
+    *ngIf="!isLoadingFeaturedProjects() && !featuredProjectsError() && featuredProjects().length === 0"
+    class="featured-projects__empty"
+    role="status"
+  >
+    No projects are currently featured.
+  </p>
   <div class="project-grid">
-    <a class="project-card" href="https://drive.google.com/drive/folders/1DYTa2SRRX9w5SYRrdJNVJdLeC7k0mgNj?usp=sharing" target="_blank" rel="noopener noreferrer">
-      <div class="project-card__image"><img src="assets/pictures/content/Design/PlakatRundgangHSFlensburg.png" alt="Plakat Rundgang Hochschule Flensburg" /></div>
-      <div class="project-card__meta"><div><h3>Rundgang HS Flensburg</h3><p>Graphic Design / Editorial / Print</p></div><span>2025</span></div>
-      <p class="project-card__summary">An event poster designed and art directed for Hochschule Flensburg — from concept to print-ready layout.</p>
-      <svg class="project-card__link-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#external-link-arrow"></use></svg>
-    </a>
-    <a class="project-card" href="https://www.miarabe-art.de" target="_blank" rel="noopener noreferrer">
-      <div class="project-card__image"><img src="assets/pictures/content/Design/MiaRabeWebsite.png" alt="Mia Rabe Website" /></div>
-      <div class="project-card__meta"><div><h3>Mia Rabe — Portfolio Künstlerin</h3><p>Web Design / UI / Portfolio</p></div><span>2025</span></div>
-      <p class="project-card__summary">Personal portfolio website — a clean and minimal digital presence designed to let the work speak for itself.</p>
-      <svg class="project-card__link-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#external-link-arrow"></use></svg>
-    </a>
-    <a class="project-card" href="https://www.figma.com/proto/bBiF9vaB9DSiBK88U4BrUw/Untitled?page-id=0%3A1&amp;node-id=20-487&amp;starting-point-node-id=3%3A809&amp;t=YUS9Jtr148NNshN7-1" target="_blank" rel="noopener noreferrer">
-      <div class="project-card__image"><img src="assets/pictures/TravelBlog_MockUp.png" alt="Around South East Asia travel guide" /></div>
-      <div class="project-card__meta"><div><h3>Webdesign Travelblog</h3><p>Digital Product / UX &amp; UI Design / Travel</p></div><span>2025</span></div>
-      <p class="project-card__summary">A responsive travel guide that turns a journey through Southeast Asia into an immersive visual experience.</p>
-      <svg class="project-card__link-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#external-link-arrow"></use></svg>
-    </a>
-    <a class="project-card" href="https://dl.acm.org/doi/10.1145/3828158.3838249" target="_blank" rel="noopener noreferrer">
-      <div class="project-card__image"><img src="assets/pictures/AutoUI_PosterMadness.png" alt="AutoUI research poster" /></div>
-      <div class="project-card__meta"><div><h3>AutoUI Research Paper</h3><p>UX Research / Academic Research / AI Interaction Design</p></div><span>2026</span></div>
-      <p class="project-card__summary">An academic UX research project exploring how personality profiles can guide an automotive copilot's emotional support for drivers.</p>
-      <svg class="project-card__link-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#external-link-arrow"></use></svg>
-    </a>
+    <ng-container *ngFor="let project of featuredProjects()">
+      <ng-container *ngIf="project.externalUrl; else featuredProjectWithoutLink">
+        <a
+          class="project-card"
+          [href]="project.externalUrl"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <ng-container *ngTemplateOutlet="featuredProjectContent"></ng-container>
+        </a>
+      </ng-container>
+      <ng-template #featuredProjectWithoutLink>
+        <article class="project-card">
+          <ng-container *ngTemplateOutlet="featuredProjectContent"></ng-container>
+        </article>
+      </ng-template>
+      <ng-template #featuredProjectContent>
+        <div class="project-card__image">
+          <img [src]="project.imageUrl" [alt]="project.title" />
+        </div>
+        <div class="project-card__meta">
+          <div>
+            <h3>{{ project.title }}</h3>
+            <p>{{ project.categoryLabel }}</p>
+          </div>
+          <span>{{ project.year }}</span>
+        </div>
+        <p class="project-card__summary">{{ project.description }}</p>
+        <svg
+          *ngIf="project.externalUrl"
+          class="project-card__link-icon"
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+        >
+          <use href="#external-link-arrow"></use>
+        </svg>
+      </ng-template>
+    </ng-container>
   </div>
 </section>
 
@@ -61,3 +86,4 @@
   <p class="statement__quote">Small team.<br /><span>Big perspectives.</span></p>
   <div class="statement__aside"><p class="statement__body">A senior team connecting brand, content, 3D and digital product.</p><a class="cta-button" routerLink="/team">Meet the team</a></div>
 </div></div></section>
+</main>
