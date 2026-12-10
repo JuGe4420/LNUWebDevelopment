@@ -1,5 +1,6 @@
-import { Component, ElementRef, HostListener, OnInit, ViewChild, signal } from '@angular/core';
+import { Component, HostListener, OnInit, TemplateRef, ViewChild, signal } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
+import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { AuthService } from '../auth/auth.service';
 
@@ -9,10 +10,12 @@ import { AuthService } from '../auth/auth.service';
   templateUrl: './header.component.html',
 })
 export class HeaderComponent implements OnInit {
-  @ViewChild('loginDialog') private loginDialog?: ElementRef<HTMLDialogElement>;
+  @ViewChild('loginDialogTemplate') private loginDialogTemplate?: TemplateRef<unknown>;
+  private loginDialogRef?: MatDialogRef<unknown>;
 
   isFloating = false;
   isHidden = false;
+  // These signals drive the dialog mode, loading state, and error messages in the template.
   readonly authMode = signal<'sign-in' | 'register'>('sign-in');
   readonly authError = signal('');
   readonly isSubmitting = signal(false);
@@ -27,16 +30,19 @@ export class HeaderComponent implements OnInit {
     }),
   });
 
+  // Registration requires at least 8 characters, 2 uppercase letters, a number, and a special character.
   private readonly registrationPasswordPattern =
     /^(?=(?:.*[A-Z]){2})(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/;
   private previousScrollY = 0;
 
   constructor(
     readonly authService: AuthService,
+    private dialog: MatDialog,
     private snackBar: MatSnackBar,
   ) {}
 
   ngOnInit(): void {
+    // Restores the saved Firebase session so the correct Login/Logout button is shown.
     void this.authService.initialize().catch((error: unknown) => {
       console.error('Failed to restore Firebase authentication state.', error);
     });
@@ -44,6 +50,7 @@ export class HeaderComponent implements OnInit {
 
   @HostListener('window:scroll')
   onWindowScroll(): void {
+    // Hides the header while scrolling down and reveals it when scrolling back up.
     const currentScrollY = window.scrollY;
     this.isFloating = currentScrollY > 82;
     this.isHidden = this.isFloating && currentScrollY > this.previousScrollY;
@@ -51,40 +58,37 @@ export class HeaderComponent implements OnInit {
   }
 
   openLoginDialog(): void {
-    const dialog = this.loginDialog?.nativeElement;
-    if (!dialog) {
+    if (!this.loginDialogTemplate) {
       console.error('Login dialog is not available.');
       return;
     }
 
+    // Removes the mobile menu hash before opening the sign-in dialog.
     if (window.location.hash === '#menu') {
       window.history.replaceState(null, '', window.location.pathname + window.location.search);
     }
 
     this.setAuthMode('sign-in');
     this.authForm.reset();
-    dialog.showModal();
+    this.loginDialogRef = this.dialog.open(this.loginDialogTemplate, {
+      panelClass: 'login-dialog',
+      backdropClass: 'login-dialog-backdrop',
+      width: 'min(480px, calc(100vw - 32px))',
+      maxHeight: 'calc(100dvh - 32px)',
+      autoFocus: 'first-tabbable',
+    });
   }
 
   closeLoginDialog(): void {
-    this.loginDialog?.nativeElement.close();
-  }
-
-  closeLoginDialogFromBackdrop(event: MouseEvent): void {
-    if (event.target === event.currentTarget) {
-      this.closeLoginDialog();
-    }
-  }
-
-  closeLoginDialogOnCancel(event: Event): void {
-    event.preventDefault();
-    this.closeLoginDialog();
+    this.loginDialogRef?.close();
+    this.loginDialogRef = undefined;
   }
 
   setAuthMode(mode: 'sign-in' | 'register'): void {
     this.authMode.set(mode);
     this.authError.set('');
 
+    // The stricter password rules apply only when creating an account.
     const passwordControl = this.authForm.controls.password;
     passwordControl.setValidators(
       mode === 'register'
@@ -101,6 +105,7 @@ export class HeaderComponent implements OnInit {
   async submitAuth(): Promise<void> {
     this.authError.set('');
 
+    // Marks invalid fields so Angular displays the relevant validation errors.
     if (this.authForm.invalid) {
       this.authForm.markAllAsTouched();
       return;
@@ -142,6 +147,7 @@ export class HeaderComponent implements OnInit {
   }
 
   private getAuthErrorMessage(error: unknown): string {
+    // Maps Firebase error codes to user-friendly messages for the sign-in dialog.
     const code =
       typeof error === 'object' &&
       error !== null &&

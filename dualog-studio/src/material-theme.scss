@@ -1,8 +1,6 @@
 @use "@angular/material" as mat;
 
 html {
-  height: 100%;
-
   @include mat.theme(
     (
       color: (
@@ -13,13 +11,4 @@ html {
       density: 0,
     )
   );
-}
-
-body {
-  color-scheme: dark;
-  background-color: var(--night);
-  color: var(--mat-sys-on-surface);
-  font: var(--mat-sys-body-medium);
-  margin: 0;
-  height: 100%;
 }

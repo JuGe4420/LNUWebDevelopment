@@ -9,6 +9,7 @@ export class AuthService {
 
   private initialization?: Promise<void>;
 
+  // Creates the auth listener only once and shares its result with all components.
   initialize(): Promise<void> {
     if (!this.initialization) {
       this.initialization = this.observeAuthState();
@@ -39,6 +40,7 @@ export class AuthService {
     try {
       const { auth, authModule } = await this.loadAuthDependencies();
 
+      // Waits for the initial Firebase status, then applies subsequent changes as well.
       await new Promise<void>((resolve, reject) => {
         let isFirstEvent = true;
 
@@ -72,6 +74,7 @@ export class AuthService {
   }
 
   private async loadAuthDependencies() {
+    // Loads Firebase Auth on demand so it is excluded from the initial app bundle.
     const [{ auth }, authModule] = await Promise.all([
       import('../firebase'),
       import('firebase/auth'),

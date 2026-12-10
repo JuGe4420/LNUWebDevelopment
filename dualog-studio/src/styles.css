@@ -52,6 +52,8 @@ mat-icon > svg {
 }
 
 html {
+    height: 100%;
+    color-scheme: dark;
     background: var(--night);
     overflow-x: clip;
 }
@@ -73,6 +75,7 @@ html {
     }
 
     body {
+        height: 100%;
         min-width: 320px;
         overflow-x: clip;
         background: var(--night);
@@ -195,11 +198,31 @@ html {
 }
 
 .nav__auth.mat-mdc-button {
+    --mdc-text-button-label-text-color: var(--ink);
+    --mat-text-button-label-text-color: var(--ink);
+    --mat-text-button-state-layer-color: transparent;
+    --mat-text-button-ripple-color: transparent;
+    --mat-mdc-button-persistent-ripple-color: transparent;
+    --mat-mdc-button-ripple-color: transparent;
     min-width: 0;
     min-height: 0;
     height: auto;
     border-radius: 0;
     line-height: inherit;
+    color: var(--ink);
+    font-family: "Coco Sharp", "Inter", sans-serif;
+    font-weight: 700;
+}
+
+.nav__auth.mat-mdc-button .mat-mdc-button-persistent-ripple::before,
+.nav__auth.mat-mdc-button .mat-mdc-button-ripple {
+    display: none;
+}
+
+.nav__auth.mat-mdc-button .mdc-button__label {
+    color: var(--ink);
+    font-family: "Coco Sharp", "Inter", sans-serif;
+    font-weight: 700;
 }
 
 .nav__auth:disabled {
@@ -987,8 +1010,7 @@ html {
     justify-self: start;
 }
 
-.project-manager__dialog,
-.login-dialog {
+.project-manager__dialog {
     box-sizing: border-box;
     max-width: none;
     max-height: calc(100dvh - 32px);
@@ -1004,14 +1026,21 @@ html {
     width: min(760px, calc(100vw - 32px));
 }
 
-.login-dialog {
-    width: min(480px, calc(100vw - 32px));
-}
-
-.project-manager__dialog::backdrop,
-.login-dialog::backdrop {
+.project-manager__dialog::backdrop {
     background: rgba(7, 3, 12, 0.78);
     backdrop-filter: blur(4px);
+}
+
+.login-dialog-backdrop {
+    background: rgba(7, 3, 12, 0.78);
+    backdrop-filter: blur(4px);
+}
+
+.login-dialog {
+    box-sizing: border-box;
+    max-width: calc(100vw - 32px) !important;
+    padding: 0;
+    overflow: visible;
 }
 
 .project-manager__dialog--confirm {
@@ -1209,10 +1238,15 @@ html {
 }
 
 .project-manager__action.mat-mdc-icon-button {
-    --mat-mdc-button-persistent-ripple-color: var(--orange);
-    --mat-mdc-button-ripple-color: rgba(245, 77, 2, 0.12);
+    --mat-mdc-button-persistent-ripple-color: transparent;
+    --mat-mdc-button-ripple-color: transparent;
     min-width: 36px;
     min-height: 36px;
+}
+
+.project-manager__action.mat-mdc-icon-button .mat-mdc-button-persistent-ripple::before,
+.project-manager__action.mat-mdc-icon-button .mat-mdc-button-ripple {
+    display: none;
 }
 
 .project-manager__action mat-icon {

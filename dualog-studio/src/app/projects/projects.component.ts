@@ -1,8 +1,38 @@
 import { Component, ElementRef, OnInit, ViewChild, signal } from '@angular/core';
-import { FormControl, FormGroup, Validators } from '@angular/forms';
+import { FormControl, FormGroup, ValidatorFn, Validators } from '@angular/forms';
 import { AuthService } from '../auth/auth.service';
 import { ProjectService } from './project.service';
 import type { Project } from './project.model';
+
+// Custom validators reject whitespace-only text, malformed web URLs, and fractional years.
+const requiredTextValidator: ValidatorFn = (control) =>
+  typeof control.value === 'string' && control.value.trim().length === 0
+    ? { required: true }
+    : null;
+
+const httpUrlValidator: ValidatorFn = (control) => {
+  const value = control.value;
+  if (typeof value !== 'string') {
+    return { url: true };
+  }
+
+  const trimmedValue = value.trim();
+  if (!trimmedValue) {
+    return null;
+  }
+
+  try {
+    const url = new URL(trimmedValue);
+    return url.hostname && (url.protocol === 'http:' || url.protocol === 'https:')
+      ? null
+      : { url: true };
+  } catch {
+    return { url: true };
+  }
+};
+
+const integerValidator: ValidatorFn = (control) =>
+  Number.isInteger(control.value) ? null : { integer: true };
 
 @Component({
   selector: 'app-projects',
@@ -12,6 +42,7 @@ import type { Project } from './project.model';
 export class ProjectsComponent implements OnInit {
   @ViewChild('projectDialog') private projectDialog?: ElementRef<HTMLDialogElement>;
 
+  // Signals keep the UI state and project list in sync with the template.
   readonly projects = signal<Project[]>([]);
   readonly projectToDelete = signal<Project | null>(null);
   readonly isLoading = signal(true);
@@ -31,11 +62,11 @@ export class ProjectsComponent implements OnInit {
   readonly projectForm = new FormGroup({
     title: new FormControl('', {
       nonNullable: true,
-      validators: [Validators.required, Validators.maxLength(100)],
+      validators: [requiredTextValidator, Validators.maxLength(100)],
     }),
     description: new FormControl('', {
       nonNullable: true,
-      validators: [Validators.required, Validators.maxLength(500)],
+      validators: [requiredTextValidator, Validators.maxLength(500)],
     }),
     category: new FormControl('brand-ui', {
       nonNullable: true,
@@ -43,18 +74,24 @@ export class ProjectsComponent implements OnInit {
     }),
     categoryLabel: new FormControl('', {
       nonNullable: true,
-      validators: [Validators.required, Validators.maxLength(120)],
+      validators: [requiredTextValidator, Validators.maxLength(120)],
     }),
     year: new FormControl(new Date().getFullYear(), {
       nonNullable: true,
-      validators: [Validators.required, Validators.min(1900), Validators.max(2100)],
+      validators: [
+        Validators.required,
+        Validators.min(1900),
+        Validators.max(2100),
+        integerValidator,
+      ],
     }),
     imageUrl: new FormControl('', {
       nonNullable: true,
-      validators: [Validators.required],
+      validators: [requiredTextValidator, httpUrlValidator],
     }),
     externalUrl: new FormControl('', {
       nonNullable: true,
+      validators: [httpUrlValidator],
     }),
     featured: new FormControl(false, {
       nonNullable: true,
@@ -77,6 +114,7 @@ export class ProjectsComponent implements OnInit {
       return;
     }
 
+    // The same dialog handles creation and editing; passing a project switches to edit mode.
     this.projectToDelete.set(null);
     this.editingProjectId.set(project?.id ?? null);
     this.resetProjectForm(project);
@@ -105,12 +143,21 @@ export class ProjectsComponent implements OnInit {
     this.saveError.set('');
     this.saveSuccess.set('');
 
+    // Validate first, then update Firestore and keep the local list in sync.
     if (this.projectForm.invalid) {
       this.projectForm.markAllAsTouched();
       return;
     }
 
-    const values = this.projectForm.getRawValue();
+    const rawValues = this.projectForm.getRawValue();
+    const values = {
+      ...rawValues,
+      title: rawValues.title.trim(),
+      description: rawValues.description.trim(),
+      categoryLabel: rawValues.categoryLabel.trim(),
+      imageUrl: rawValues.imageUrl.trim(),
+      externalUrl: rawValues.externalUrl.trim(),
+    };
     if (!this.categories.some((option) => option.value === values.category)) {
       this.saveError.set('Choose a valid project category.');
       return;
@@ -141,6 +188,7 @@ export class ProjectsComponent implements OnInit {
         );
         this.saveSuccess.set('Project updated in Firestore.');
       } else {
+        // New projects are placed before existing ones; lower sort values appear first.
         const sortOrder = this.projects().reduce(
           (lowestSortOrder, project) => Math.min(lowestSortOrder, project.sortOrder),
           0,
@@ -182,6 +230,7 @@ export class ProjectsComponent implements OnInit {
       return;
     }
 
+    // Close the dialog first; remove the card only after Firestore confirms deletion.
     this.closeProjectDialog();
     this.saveSuccess.set('');
     this.deleteError.set('');
@@ -199,6 +248,7 @@ export class ProjectsComponent implements OnInit {
   }
 
   private resetProjectForm(project?: Project): void {
+    // Populates the form with project data or defaults for a new project.
     this.projectForm.reset({
       title: project?.title ?? '',
       description: project?.description ?? '',
@@ -223,6 +273,7 @@ export class ProjectsComponent implements OnInit {
   }
 
   private getMutationErrorMessage(error: unknown): string {
+    // Distinguishes Firestore permission errors from other save failures.
     if (
       typeof error === 'object' &&
       error !== null &&

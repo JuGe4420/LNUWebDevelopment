@@ -3,6 +3,7 @@ import type { Project, ProjectInput } from './project.model';
 
 @Injectable({ providedIn: 'root' })
 export class ProjectService {
+  // Reads Firestore documents, validates their fields, and sorts them for display.
   async getAll(): Promise<Project[]> {
     const [{ db }, { collection, getDocs }] = await Promise.all([
       import('../firebase'),
@@ -60,6 +61,7 @@ export class ProjectService {
   }
 
   private readString(data: Record<string, unknown>, field: string): string {
+    // Firestore data is untyped at runtime, so invalid fields should be reported.
     const value = data[field];
     if (typeof value !== 'string') {
       throw new Error(`Project field "${field}" must be a string.`);

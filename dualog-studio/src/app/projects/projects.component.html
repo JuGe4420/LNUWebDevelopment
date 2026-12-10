@@ -44,6 +44,7 @@
         {{ deleteError() }}
       </p>
       <p *ngIf="saveSuccess()" class="work-library__status" role="status">{{ saveSuccess() }}</p>
+      <!-- Depending on the state, this dialog shows the form or the delete confirmation. -->
       <dialog
         *ngIf="authService.currentUser()"
         #projectDialog
@@ -122,6 +123,11 @@
               >
                 Enter a year between 1900 and 2100.
               </mat-error>
+              <mat-error
+                *ngIf="projectForm.controls.year.touched && projectForm.controls.year.hasError('integer')"
+              >
+                Enter a whole year.
+              </mat-error>
             </mat-form-field>
             <mat-form-field appearance="outline" class="project-manager__wide">
               <mat-label>Description</mat-label>
@@ -145,10 +151,20 @@
               >
                 An image URL is required.
               </mat-error>
+              <mat-error
+                *ngIf="projectForm.controls.imageUrl.touched && projectForm.controls.imageUrl.hasError('url')"
+              >
+                Enter a valid HTTP or HTTPS URL.
+              </mat-error>
             </mat-form-field>
             <mat-form-field appearance="outline" class="project-manager__wide">
               <mat-label>Project URL (optional)</mat-label>
               <input matInput type="url" formControlName="externalUrl" />
+              <mat-error
+                *ngIf="projectForm.controls.externalUrl.touched && projectForm.controls.externalUrl.hasError('url')"
+              >
+                Enter a valid HTTP or HTTPS URL.
+              </mat-error>
             </mat-form-field>
             <fieldset class="project-manager__featured project-manager__wide">
               <legend>Show on the homepage?</legend>
@@ -204,6 +220,7 @@
           </section>
         </ng-template>
       </dialog>
+      <!-- Project cards may link externally; edit and delete actions require sign-in. -->
       <article
         *ngFor="let project of projects()"
         class="work-library__card"

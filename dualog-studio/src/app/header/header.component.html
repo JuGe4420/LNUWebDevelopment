@@ -69,16 +69,8 @@
     </mat-icon>
   </a>
 
-  <dialog
-    #loginDialog
-    id="login-dialog"
-    class="login-dialog"
-    aria-labelledby="login-dialog-title"
-    aria-describedby="login-dialog-description"
-    (click)="closeLoginDialogFromBackdrop($event)"
-    (cancel)="closeLoginDialogOnCancel($event)"
-    (keydown.escape)="closeLoginDialog()"
-  >
+  <!-- Angular Material dialog: displays the form, loading state, or signed-in account. -->
+  <ng-template #loginDialogTemplate>
     <section class="login-dialog__content">
       <div class="login-dialog__header">
         <div>
@@ -192,5 +184,5 @@
         {{ authService.stateError() }}
       </p>
     </section>
-  </dialog>
+  </ng-template>
 </header>

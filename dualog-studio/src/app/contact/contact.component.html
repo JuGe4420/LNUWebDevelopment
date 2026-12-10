@@ -9,6 +9,7 @@
   <section class="contact-hub page-shell">
     <div class="contact-panel contact-panel--message">
       <div class="contact-panel__heading"><p>Contact us</p><h2>Write to us.</h2><span>We usually reply within two working days.</span></div>
+      <!-- mailto opens the visitor's email app; the website does not store form submissions. -->
       <form action="mailto:hello@dualog.studio" method="post" enctype="text/plain" class="inquiry-form" (submit)="showMailNotice()">
         <mat-form-field appearance="outline"><mat-label>Your name</mat-label><input matInput type="text" name="name" placeholder="Name" required /></mat-form-field>
         <mat-form-field appearance="outline"><mat-label>Email address</mat-label><input matInput type="email" name="email" placeholder="you@company.com" required /></mat-form-field>

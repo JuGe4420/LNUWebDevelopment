@@ -7,6 +7,7 @@ import { TeamComponent } from './team/team.component';
 import { ContactComponent } from './contact/contact.component';
 
 const routes: Routes = [
+  // Maps URLs to page components; unknown paths redirect to the home page.
   { path: '', component: HomeComponent },
   { path: 'projects', component: ProjectsComponent },
   { path: 'team', component: TeamComponent },

@@ -18,6 +18,7 @@ export class HomeComponent implements OnInit {
     void this.loadFeaturedProjects();
   }
 
+  // Loads only featured projects for the home page and tracks loading and error states.
   private async loadFeaturedProjects(): Promise<void> {
     try {
       this.featuredProjects.set(await this.projectService.getFeatured());
