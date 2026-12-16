@@ -4,13 +4,23 @@ This project was generated using [Angular CLI](https://github.com/angular/angula
 
 ## Development server
 
-To start a local development server, run:
+In PowerShell, open this project folder and install the dependencies (once):
 
-```bash
-ng serve
+```powershell
+npm.cmd install
+```
+
+Start the development server with:
+
+```powershell
+npm.cmd start
 ```
 
 Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+
+## Project images
+
+Project images are discovered automatically from `src/assets/projects` when you start the development server or build the app. Supported formats are AVIF, GIF, JPEG, PNG, and WebP. If you add an image while the dev server is running, restart it with `npm.cmd start` to refresh the image list.
 
 ## Code scaffolding
 
@@ -28,10 +38,10 @@ ng generate --help
 
 ## Building
 
-To build the project run:
+To build the project and refresh the project image list, run:
 
-```bash
-ng build
+```powershell
+npm.cmd run build
 ```
 
 This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.

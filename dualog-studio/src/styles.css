@@ -1193,6 +1193,26 @@ html {
     grid-column: 1 / -1;
 }
 
+.project-manager__image-option {
+    width: 44px;
+    height: 32px;
+    margin-right: 10px;
+    border-radius: 4px;
+    object-fit: cover;
+    vertical-align: middle;
+}
+
+.project-manager__image-preview-wrap {
+    margin-top: -8px;
+}
+
+.project-manager__image-preview {
+    max-width: 100%;
+    max-height: 220px;
+    object-fit: contain;
+    object-position: left;
+}
+
 .project-manager__featured {
     padding: 0;
     border: 0;

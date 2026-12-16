@@ -6,7 +6,6 @@ const firebaseConfig = {
   apiKey: "AIzaSyDGVeCsCu3HpvfS7faE1rVbHTPKD4LSqz4",
   authDomain: "dualogstudio.firebaseapp.com",
   projectId: "dualogstudio",
-  storageBucket: "dualogstudio.firebasestorage.app",
   messagingSenderId: "265378556857",
   appId: "1:265378556857:web:a8358d33e55f7b74596468"
 };

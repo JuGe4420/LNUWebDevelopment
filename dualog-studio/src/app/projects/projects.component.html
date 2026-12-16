@@ -55,7 +55,6 @@
         aria-describedby="project-manager-description"
         (click)="closeProjectDialogFromBackdrop($event)"
         (cancel)="closeProjectDialogOnCancel($event)"
-        (keydown.escape)="closeProjectDialog()"
       >
         <section class="project-manager" *ngIf="!projectToDelete(); else deleteConfirmation">
           <div class="project-manager__header">
@@ -75,7 +74,7 @@
           <form class="project-manager__form" [formGroup]="projectForm" (ngSubmit)="saveProject()" novalidate>
             <mat-form-field appearance="outline">
               <mat-label>Project title</mat-label>
-              <input matInput formControlName="title" />
+              <input matInput formControlName="title" required />
               <mat-error
                 *ngIf="projectForm.controls.title.touched && projectForm.controls.title.hasError('required')"
               >
@@ -89,13 +88,13 @@
             </mat-form-field>
             <mat-form-field appearance="outline">
               <mat-label>Category</mat-label>
-              <mat-select formControlName="category">
+              <mat-select formControlName="category" required>
                 <mat-option *ngFor="let category of categories" [value]="category.value">{{ category.label }}</mat-option>
               </mat-select>
             </mat-form-field>
             <mat-form-field appearance="outline">
               <mat-label>Card label</mat-label>
-              <input matInput formControlName="categoryLabel" placeholder="e.g. UX Research / Academic Research" />
+              <input matInput formControlName="categoryLabel" placeholder="e.g. UX Research / Academic Research" required />
               <mat-error
                 *ngIf="projectForm.controls.categoryLabel.touched && projectForm.controls.categoryLabel.hasError('required')"
               >
@@ -109,7 +108,7 @@
             </mat-form-field>
             <mat-form-field appearance="outline">
               <mat-label>Year</mat-label>
-              <input matInput type="number" formControlName="year" />
+              <input matInput type="number" formControlName="year" required />
               <mat-error
                 *ngIf="projectForm.controls.year.touched && projectForm.controls.year.hasError('required')"
               >
@@ -131,7 +130,7 @@
             </mat-form-field>
             <mat-form-field appearance="outline" class="project-manager__wide">
               <mat-label>Description</mat-label>
-              <textarea matInput rows="3" formControlName="description"></textarea>
+              <textarea matInput rows="3" formControlName="description" required></textarea>
               <mat-error
                 *ngIf="projectForm.controls.description.touched && projectForm.controls.description.hasError('required')"
               >
@@ -144,19 +143,42 @@
               </mat-error>
             </mat-form-field>
             <mat-form-field appearance="outline" class="project-manager__wide">
-              <mat-label>Image URL</mat-label>
-              <input matInput type="url" formControlName="imageUrl" />
+              <mat-label>Project image</mat-label>
+              <mat-select formControlName="imageUrl" required>
+                <mat-option
+                  *ngIf="
+                    editingProjectId() &&
+                    projectForm.controls.imageUrl.value &&
+                    !isImageInAssets(projectForm.controls.imageUrl.value)
+                  "
+                  [value]="projectForm.controls.imageUrl.value"
+                >
+                  Keep current image
+                </mat-option>
+                <mat-option *ngFor="let image of projectImages" [value]="image.path">
+                  <img class="project-manager__image-option" [src]="image.path" alt="" />
+                  {{ image.label }}
+                </mat-option>
+              </mat-select>
               <mat-error
-                *ngIf="projectForm.controls.imageUrl.touched && projectForm.controls.imageUrl.hasError('required')"
+                *ngIf="
+                  projectForm.controls.imageUrl.touched &&
+                  projectForm.controls.imageUrl.hasError('required')
+                "
               >
-                An image URL is required.
-              </mat-error>
-              <mat-error
-                *ngIf="projectForm.controls.imageUrl.touched && projectForm.controls.imageUrl.hasError('url')"
-              >
-                Enter a valid HTTP or HTTPS URL.
+                Choose a project image.
               </mat-error>
             </mat-form-field>
+            <div
+              *ngIf="projectForm.controls.imageUrl.value"
+              class="project-manager__image-preview-wrap project-manager__wide"
+            >
+              <img
+                class="project-manager__image-preview"
+                [src]="projectForm.controls.imageUrl.value"
+                alt="Project image preview"
+              />
+            </div>
             <mat-form-field appearance="outline" class="project-manager__wide">
               <mat-label>Project URL (optional)</mat-label>
               <input matInput type="url" formControlName="externalUrl" />

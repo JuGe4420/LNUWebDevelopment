@@ -3,10 +3,11 @@ import { FormControl, FormGroup, ValidatorFn, Validators } from '@angular/forms'
 import { AuthService } from '../auth/auth.service';
 import { ProjectService } from './project.service';
 import type { Project } from './project.model';
+import { PROJECT_IMAGES } from './project-images.generated';
 
 // Custom validators reject whitespace-only text, malformed web URLs, and fractional years.
 const requiredTextValidator: ValidatorFn = (control) =>
-  typeof control.value === 'string' && control.value.trim().length === 0
+  typeof control.value !== 'string' || control.value.trim().length === 0
     ? { required: true }
     : null;
 
@@ -31,8 +32,18 @@ const httpUrlValidator: ValidatorFn = (control) => {
   }
 };
 
-const integerValidator: ValidatorFn = (control) =>
-  Number.isInteger(control.value) ? null : { integer: true };
+const integerValidator: ValidatorFn = (control) => {
+  if (control.value === null || control.value === '') {
+    return null;
+  }
+
+  const numericValue =
+    typeof control.value === 'number' ? control.value : Number(control.value);
+
+  return Number.isFinite(numericValue) && Number.isInteger(numericValue)
+    ? null
+    : { integer: true };
+};
 
 @Component({
   selector: 'app-projects',
@@ -59,6 +70,7 @@ export class ProjectsComponent implements OnInit {
     { value: 'brand-ui', label: 'Branding and UI design' },
     { value: 'research', label: 'UX research' },
   ];
+  readonly projectImages = PROJECT_IMAGES;
   readonly projectForm = new FormGroup({
     title: new FormControl('', {
       nonNullable: true,
@@ -87,7 +99,7 @@ export class ProjectsComponent implements OnInit {
     }),
     imageUrl: new FormControl('', {
       nonNullable: true,
-      validators: [requiredTextValidator, httpUrlValidator],
+      validators: [requiredTextValidator],
     }),
     externalUrl: new FormControl('', {
       nonNullable: true,
@@ -137,6 +149,10 @@ export class ProjectsComponent implements OnInit {
   closeProjectDialogOnCancel(event: Event): void {
     event.preventDefault();
     this.closeProjectDialog();
+  }
+
+  isImageInAssets(imageUrl: string): boolean {
+    return this.projectImages.some((image) => image.path === imageUrl);
   }
 
   async saveProject(): Promise<void> {
@@ -241,7 +257,7 @@ export class ProjectsComponent implements OnInit {
       this.projects.update((projects) => projects.filter((item) => item.id !== project.id));
     } catch (error: unknown) {
       console.error('Failed to delete a Firestore project.', error);
-      this.deleteError.set(this.getMutationErrorMessage(error));
+      this.deleteError.set(this.getMutationErrorMessage(error, true));
     } finally {
       this.deletingProjectId.set(null);
     }
@@ -272,7 +288,7 @@ export class ProjectsComponent implements OnInit {
     }
   }
 
-  private getMutationErrorMessage(error: unknown): string {
+  private getMutationErrorMessage(error: unknown, isDelete = false): string {
     // Distinguishes Firestore permission errors from other save failures.
     if (
       typeof error === 'object' &&
@@ -280,9 +296,13 @@ export class ProjectsComponent implements OnInit {
       'code' in error &&
       error.code === 'permission-denied'
     ) {
-      return 'Firestore rules denied this change. Publish the updated Firestore rules first.';
+      return isDelete
+        ? 'Firestore rules denied deletion. Publish the updated Firestore rules first.'
+        : 'Firestore rules denied this change. Publish the updated Firestore rules first.';
     }
 
-    return 'The project could not be saved. Please try again.';
+    return isDelete
+      ? 'The project could not be deleted. Please try again.'
+      : 'The project could not be saved. Please try again.';
   }
 }
