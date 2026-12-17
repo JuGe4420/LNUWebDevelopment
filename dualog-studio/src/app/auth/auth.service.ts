@@ -9,7 +9,7 @@ export class AuthService {
 
   private initialization?: Promise<void>;
 
-  // Creates the auth listener only once and shares its result with all components.
+
   initialize(): Promise<void> {
     if (!this.initialization) {
       this.initialization = this.observeAuthState();

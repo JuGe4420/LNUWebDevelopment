@@ -32,7 +32,7 @@ import { ContactComponent } from './contact/contact.component';
   imports: [
     BrowserModule,
     AppRoutingModule,
-    // Angular Material widgets used by the navigation, dialogs, forms, and feedback messages.
+  
     MatButtonModule,
     MatDialogModule,
     MatFormFieldModule,

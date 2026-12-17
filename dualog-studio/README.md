@@ -1,3 +1,9 @@
+# LNUWebDevelopment
+Usage of AI Tools
+AI tools were used as supporting resources during the development of this project. Figma Make was used to assist with UI design and prototyping, while GitHub Copilot supported the implementation of the website by suggesting and generating code. The outputs were reviewed and adapted as needed by the team.
+
+Julia Geltl and Emma Rabe
+
 # DualogStudio
 
 This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.2.31.

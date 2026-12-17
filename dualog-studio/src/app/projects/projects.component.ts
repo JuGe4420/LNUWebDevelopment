@@ -5,7 +5,7 @@ import { ProjectService } from './project.service';
 import type { Project } from './project.model';
 import { PROJECT_IMAGES } from './project-images.generated';
 
-// Custom validators reject whitespace-only text, malformed web URLs, and fractional years.
+
 const requiredTextValidator: ValidatorFn = (control) =>
   typeof control.value !== 'string' || control.value.trim().length === 0
     ? { required: true }
@@ -53,7 +53,7 @@ const integerValidator: ValidatorFn = (control) => {
 export class ProjectsComponent implements OnInit {
   @ViewChild('projectDialog') private projectDialog?: ElementRef<HTMLDialogElement>;
 
-  // Signals keep the UI state and project list in sync with the template.
+
   readonly projects = signal<Project[]>([]);
   readonly projectToDelete = signal<Project | null>(null);
   readonly isLoading = signal(true);
@@ -126,7 +126,7 @@ export class ProjectsComponent implements OnInit {
       return;
     }
 
-    // The same dialog handles creation and editing; passing a project switches to edit mode.
+  
     this.projectToDelete.set(null);
     this.editingProjectId.set(project?.id ?? null);
     this.resetProjectForm(project);
@@ -159,7 +159,7 @@ export class ProjectsComponent implements OnInit {
     this.saveError.set('');
     this.saveSuccess.set('');
 
-    // Validate first, then update Firestore and keep the local list in sync.
+    
     if (this.projectForm.invalid) {
       this.projectForm.markAllAsTouched();
       return;
@@ -204,7 +204,7 @@ export class ProjectsComponent implements OnInit {
         );
         this.saveSuccess.set('Project updated in Firestore.');
       } else {
-        // New projects are placed before existing ones; lower sort values appear first.
+      
         const sortOrder = this.projects().reduce(
           (lowestSortOrder, project) => Math.min(lowestSortOrder, project.sortOrder),
           0,
@@ -246,7 +246,7 @@ export class ProjectsComponent implements OnInit {
       return;
     }
 
-    // Close the dialog first; remove the card only after Firestore confirms deletion.
+   
     this.closeProjectDialog();
     this.saveSuccess.set('');
     this.deleteError.set('');
@@ -264,7 +264,7 @@ export class ProjectsComponent implements OnInit {
   }
 
   private resetProjectForm(project?: Project): void {
-    // Populates the form with project data or defaults for a new project.
+    
     this.projectForm.reset({
       title: project?.title ?? '',
       description: project?.description ?? '',
@@ -289,7 +289,7 @@ export class ProjectsComponent implements OnInit {
   }
 
   private getMutationErrorMessage(error: unknown, isDelete = false): string {
-    // Distinguishes Firestore permission errors from other save failures.
+  
     if (
       typeof error === 'object' &&
       error !== null &&
